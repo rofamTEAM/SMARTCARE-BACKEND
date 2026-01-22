@@ -1,0 +1,1232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+  DOCTOR
+  NURSE
+  PHARMACIST
+  LAB_TECHNICIAN
+  RECEPTIONIST
+  ACCOUNTANT
+  PATHOLOGIST
+  RADIOLOGIST
+  PHYSIOTHERAPIST
+  PEDIATRICIAN
+  GYNAECOLOGIST
+  HR_MANAGER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+// Core User Management
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Profile Relations
+  staff             Staff?
+  patientProfile    Patient?
+  
+  // Activity Relations
+  createdPatients   Patient[]         @relation("CreatedBy")
+  createdAppointments Appointment[]   @relation("CreatedBy")
+  createdMedicalRecords MedicalRecord[] @relation("CreatedBy")
+  createdPrescriptions Prescription[]  @relation("CreatedBy")
+  createdLabResults LabResult[]       @relation("CreatedBy")
+  createdOpdDetails OpdDetails[]      @relation("CreatedBy")
+  createdIpdDetails IpdDetails[]      @relation("CreatedBy")
+  
+  // Generated Relations
+  opdBillingGenerated     OpdBilling[]         @relation("OpdBillingGeneratedBy")
+  ipdBillingGenerated     IpdBilling[]         @relation("IpdBillingGeneratedBy")
+  pharmacyBillsGenerated  PharmacyBillBasic[]  @relation("PharmacyBillGeneratedBy")
+  pathologyReportsGenerated PathologyReport[] @relation("PathologyReportGeneratedBy")
+  radiologyReportsGenerated RadiologyReport[]  @relation("RadiologyReportGeneratedBy")
+  operationTheatresGenerated OperationTheatre[] @relation("OperationTheatreGeneratedBy")
+  bloodIssuesGenerated    BloodIssue[]         @relation("BloodIssueGeneratedBy")
+  ambulanceCallsGenerated AmbulanceCall[]      @relation("AmbulanceCallGeneratedBy")
+  opdDetailsGenerated     OpdDetails[]         @relation("OpdDetailsGeneratedBy")
+  
+  @@map("users")
+}
+
+// Hospital Settings
+model GeneralSettings {
+  id                     Int     @id @default(autoincrement())
+  hospitalName          String  @default("ROFAM TECH SERVICES")
+  address               String?
+  phone                 String?
+  email                 String?
+  hospitalCode          String?
+  language              String  @default("English")
+  languageRTL           Boolean @default(false)
+  timezone              String  @default("UTC")
+  dateFormat            String  @default("dd-mm-yyyy")
+  timeFormat            String  @default("12")
+  currency              String  @default("KES")
+  currencySymbol        String  @default("kSH")
+  creditLimit           Float   @default(20000.00)
+  doctorRestrictionMode Boolean @default(false)
+  superadminVisibility  Boolean @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("general_settings")
+}
+
+// Staff Management
+model Staff {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  employeeId            String   @unique
+  department            String
+  designation           String
+  qualification         String?
+  workExperience        String?
+  specialization        String?
+  surname               String?
+  fatherName            String?
+  motherName            String?
+  contactNo             String?
+  emergencyContactNo    String?
+  dateOfBirth           DateTime?
+  maritalStatus         String?
+  dateOfJoining         DateTime?
+  dateOfLeaving         DateTime?
+  localAddress          String?
+  permanentAddress      String?
+  note                  String?
+  image                 String?
+  gender                Gender?
+  bloodGroup            String?
+  accountTitle          String?
+  bankAccountNo         String?
+  bankName              String?
+  ifscCode              String?
+  bankBranch            String?
+  payScale              String?
+  basicSalary           Float?
+  epfNo                 String?
+  contractType          String?
+  shift                 String?
+  location              String?
+  facebook              String?
+  twitter               String?
+  linkedin              String?
+  instagram             String?
+  resume                String?
+  joiningLetter         String?
+  resignationLetter     String?
+  otherDocumentName     String?
+  otherDocumentFile     String?
+  verificationCode      String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                  User     @relation(fields: [userId], references: [id])
+  
+  // Medical Staff Relations
+  doctorAppointments    Appointment[] @relation("DoctorAppointments")
+  doctorMedicalRecords  MedicalRecord[] @relation("DoctorMedicalRecords")
+  doctorPrescriptions   Prescription[] @relation("DoctorPrescriptions")
+  opdDetails            OpdDetails[] @relation("ConsultantDoctor")
+  ipdDetails            IpdDetails[] @relation("ConsultantDoctor")
+  pathologyConsultations PathologyReport[] @relation("PathologyConsultant")
+  radiologyConsultations RadiologyReport[] @relation("RadiologyConsultant")
+  
+  @@map("staff")
+}
+
+// Department Management
+model Department {
+  id             String  @id @default(cuid())
+  departmentName String
+  isActive       Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("departments")
+}
+
+model Designation {
+  id          String  @id @default(cuid())
+  designation String
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("designations")
+}
+
+// Patient Management
+model Patient {
+  id                String   @id @default(cuid())
+  patientUniqueId   Int      @unique @default(autoincrement())
+  patientName       String
+  age               String?
+  month             String?
+  image             String?
+  mobileNo          String?
+  email             String?  @unique
+  dateOfBirth       DateTime?
+  gender            Gender?
+  maritalStatus     String?
+  bloodGroup        String?
+  address           String?
+  guardianName      String?
+  guardianPhone     String?
+  guardianAddress   String?
+  guardianEmail     String?
+  isActive          Boolean  @default(true)
+  discharged        String   @default("no")
+  patientType       String?
+  creditLimit       String?
+  organisation      String?
+  knownAllergies    String?
+  oldPatient        String?
+  note              String?
+  isIpd             String?
+  appKey            String?
+  admissionDate     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  userId            String?
+  user              User?            @relation(fields: [userId], references: [id])
+  createdById       String
+  createdBy         User             @relation("CreatedBy", fields: [createdById], references: [id])
+  
+  // Medical Relations
+  appointments      Appointment[]
+  medicalRecords    MedicalRecord[]
+  prescriptions     Prescription[]
+  labResults        LabResult[]
+  payments          Payment[]
+  opdDetails        OpdDetails[]
+  ipdDetails        IpdDetails[]
+  pathologyReports  PathologyReport[]
+  radiologyReports  RadiologyReport[]
+  operationTheatre  OperationTheatre[]
+  ambulanceCalls    AmbulanceCall[]
+  bloodIssues       BloodIssue[]
+  pharmacyBills     PharmacyBillBasic[]
+  opdCharges        OpdPatientCharges[]
+  opdPayments       OpdPayment[]
+  opdBilling        OpdBilling[]
+  ipdCharges        IpdPatientCharges[]
+  ipdPayments       IpdPayment[]
+  ipdBilling        IpdBilling[]
+  
+  @@map("patients")
+}
+
+// Appointment Management
+model Appointment {
+  id                String            @id @default(cuid())
+  patientId         String
+  appointmentNo     String            @unique
+  dateTime          DateTime
+  patientName       String?
+  gender            String?
+  email             String?
+  mobileNo          String?
+  doctor            String?
+  amount            String?
+  message           String?
+  appointmentStatus AppointmentStatus @default(SCHEDULED)
+  source            String            @default("Offline")
+  isOpd             String?
+  isIpd             String?
+  age               Int?
+  address           String?
+  createdById       String
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  patient           Patient @relation(fields: [patientId], references: [id])
+  createdBy         User    @relation("CreatedBy", fields: [createdById], references: [id])
+
+  @@map("appointments")
+}
+
+// OPD Management
+model OpdDetails {
+  id                String   @id @default(cuid())
+  patientId         String
+  opdNo             String   @unique
+  appointmentDate   DateTime
+  caseType          String?
+  casualty          String   @default("No")
+  symptoms          String?
+  bp                String?
+  height            String?
+  weight            String?
+  knownAllergies    String?
+  noteRemark        String?
+  refference        String?
+  consultantDoctor  String
+  amount            Float    @default(0)
+  tax               Float    @default(0)
+  paymentMode       String   @default("Cash")
+  headerNote        String?
+  footerNote        String?
+  generatedBy       String
+  createdById       String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  patient           Patient @relation(fields: [patientId], references: [id])
+  doctor            Staff   @relation("ConsultantDoctor", fields: [consultantDoctor], references: [id])
+  createdBy         User    @relation("CreatedBy", fields: [createdById], references: [id])
+  generatedByUser   User    @relation("OpdDetailsGeneratedBy", fields: [generatedBy], references: [id])
+  
+  prescriptions     OpdPrescription[]
+  charges           OpdPatientCharges[]
+  payments          OpdPayment[]
+  billing           OpdBilling[]
+
+  @@map("opd_details")
+}
+
+model OpdPrescription {
+  id                   String @id @default(cuid())
+  opdId                String
+  visitId              Int    @default(0)
+  medicineCategoryId   String
+  medicine             String
+  dosage               String
+  instruction          String
+  createdAt            DateTime @default(now())
+
+  opdDetails           OpdDetails @relation(fields: [opdId], references: [id])
+  medicineCategory     MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+
+  @@map("opd_prescriptions")
+}
+
+model OpdPatientCharges {
+  id           String   @id @default(cuid())
+  date         DateTime
+  patientId    String
+  opdId        String
+  chargeId     String
+  orgChargeId  String?
+  applyCharge  Float
+  createdAt    DateTime @default(now())
+
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  opdDetails   OpdDetails @relation(fields: [opdId], references: [id])
+  charge       Charge     @relation(fields: [chargeId], references: [id])
+
+  @@map("opd_patient_charges")
+}
+
+model OpdPayment {
+  id            String   @id @default(cuid())
+  patientId     String
+  opdId         String
+  paidAmount    Float
+  balanceAmount Float
+  totalAmount   Float
+  paymentMode   String
+  note          String?
+  date          DateTime
+  document      String?
+
+  patient       Patient    @relation(fields: [patientId], references: [id])
+  opdDetails    OpdDetails @relation(fields: [opdId], references: [id])
+
+  @@map("opd_payment")
+}
+
+model OpdBilling {
+  id           String   @id @default(cuid())
+  patientId    String
+  opdId        String
+  discount     Float    @default(0)
+  otherCharge  Float    @default(0)
+  date         DateTime
+  tax          Float    @default(0)
+  grossTotal   Float
+  netAmount    Float
+  totalAmount  Float
+  generatedBy  String
+  status       String   @default("pending")
+
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  opdDetails   OpdDetails @relation(fields: [opdId], references: [id])
+  generatedByUser User    @relation("OpdBillingGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("opd_billing")
+}
+
+// IPD Management
+model IpdDetails {
+  id              String   @id @default(cuid())
+  patientId       String
+  ipdNo           String   @unique
+  height          String?
+  weight          String?
+  bp              String?
+  room            String?
+  bed             String?
+  bedGroupId      String?
+  caseType        String?
+  casualty        String   @default("No")
+  symptoms        String?
+  knownAllergies  String?
+  note            String?
+  reference       String?
+  consultantDoctor String
+  amount          Float    @default(0)
+  creditLimit     Float    @default(0)
+  tax             Float    @default(0)
+  paymentMode     String   @default("Cash")
+  date            DateTime
+  discharged      String   @default("no")
+  dischargedDate  DateTime?
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  patient         Patient @relation(fields: [patientId], references: [id])
+  doctor          Staff   @relation("ConsultantDoctor", fields: [consultantDoctor], references: [id])
+  createdBy       User    @relation("CreatedBy", fields: [createdById], references: [id])
+  bedGroup        BedGroup? @relation(fields: [bedGroupId], references: [id])
+  
+  prescriptions   IpdPrescription[]
+  charges         IpdPatientCharges[]
+  payments        IpdPayment[]
+  billing         IpdBilling[]
+
+  @@map("ipd_details")
+}
+
+model IpdPrescription {
+  id                   String @id @default(cuid())
+  ipdId                String
+  visitId              Int    @default(0)
+  medicineCategoryId   String
+  medicine             String
+  dosage               String
+  instruction          String
+  createdAt            DateTime @default(now())
+
+  ipdDetails           IpdDetails @relation(fields: [ipdId], references: [id])
+  medicineCategory     MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+
+  @@map("ipd_prescriptions")
+}
+
+model IpdPatientCharges {
+  id           String   @id @default(cuid())
+  date         DateTime
+  patientId    String
+  ipdId        String
+  chargeId     String
+  orgChargeId  String?
+  applyCharge  Float
+  createdAt    DateTime @default(now())
+
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  ipdDetails   IpdDetails @relation(fields: [ipdId], references: [id])
+  charge       Charge     @relation(fields: [chargeId], references: [id])
+
+  @@map("ipd_patient_charges")
+}
+
+model IpdPayment {
+  id            String   @id @default(cuid())
+  patientId     String
+  ipdId         String
+  paidAmount    Float
+  balanceAmount Float
+  totalAmount   Float
+  paymentMode   String
+  note          String?
+  date          DateTime
+  document      String?
+
+  patient       Patient    @relation(fields: [patientId], references: [id])
+  ipdDetails    IpdDetails @relation(fields: [ipdId], references: [id])
+
+  @@map("ipd_payment")
+}
+
+model IpdBilling {
+  id           String   @id @default(cuid())
+  patientId    String
+  ipdId        String
+  discount     Float    @default(0)
+  otherCharge  Float    @default(0)
+  date         DateTime
+  tax          Float    @default(0)
+  grossTotal   Float
+  netAmount    Float
+  totalAmount  Float
+  generatedBy  String
+  status       String   @default("pending")
+
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  ipdDetails   IpdDetails @relation(fields: [ipdId], references: [id])
+  generatedByUser User    @relation("IpdBillingGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("ipd_billing")
+}
+
+// Pharmacy Management
+model Pharmacy {
+  id                String @id @default(cuid())
+  medicineName      String
+  medicineCategoryId String
+  medicineImage     String?
+  medicineCompany   String?
+  medicineComposition String?
+  medicineGroup     String?
+  unit              String?
+  minLevel          String?
+  reorderLevel      String?
+  vat               String?
+  unitPacking       String?
+  supplier          String?
+  vatAc             String?
+  note              String?
+  isActive          Boolean @default(true)
+  createdAt         DateTime @default(now())
+
+  medicineCategory  MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+  batchDetails      MedicineBatchDetails[]
+  pharmacyBills     PharmacyBillDetail[]
+
+  @@map("pharmacy")
+}
+
+model MedicineCategory {
+  id               String @id @default(cuid())
+  medicineCategory String
+  createdAt        DateTime @default(now())
+
+  medicines        Pharmacy[]
+  prescriptions    OpdPrescription[]
+  ipdPrescriptions IpdPrescription[]
+  batchDetails     MedicineBatchDetails[]
+  pharmacyBills    PharmacyBillDetail[]
+  dosages          MedicineDosage[]
+
+  @@map("medicine_category")
+}
+
+model MedicineBatchDetails {
+  id                    String   @id @default(cuid())
+  supplierBillBasicId   String
+  medicineCategoryId    String
+  pharmacyId            String
+  inwardDate            DateTime
+  expiryDate            String?
+  expiryDateFormat      DateTime?
+  batchNo               String
+  packingQty            String?
+  purchaseRatePacking   String?
+  quantity              String
+  mrp                   String?
+  purchasePrice         String
+  saleRate              String?
+  batchAmount           Float
+  amount                String?
+  availableQuantity     String?
+  createdAt             DateTime @default(now())
+
+  medicineCategory      MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+  pharmacy              Pharmacy @relation(fields: [pharmacyId], references: [id])
+  supplierBill          SupplierBillBasic @relation(fields: [supplierBillBasicId], references: [id])
+
+  @@map("medicine_batch_details")
+}
+
+model MedicineDosage {
+  id                 String @id @default(cuid())
+  medicineCategoryId String
+  dosageForm         String?
+  dosage             String
+
+  medicineCategory   MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+
+  @@map("medicine_dosage")
+}
+
+model PharmacyBillBasic {
+  id           String   @id @default(cuid())
+  billNo       String   @unique
+  date         DateTime
+  patientId    String
+  customerName String?
+  customerType String?
+  doctorName   String?
+  file         String?
+  opdIpdNo     String?
+  total        Float
+  discount     Float    @default(0)
+  tax          Float    @default(0)
+  netAmount    Float
+  note         String?
+  generatedBy  String
+  createdAt    DateTime @default(now())
+
+  patient      Patient @relation(fields: [patientId], references: [id])
+  generatedByUser User @relation("PharmacyBillGeneratedBy", fields: [generatedBy], references: [id])
+  details      PharmacyBillDetail[]
+
+  @@map("pharmacy_bill_basic")
+}
+
+model PharmacyBillDetail {
+  id                    String @id @default(cuid())
+  pharmacyBillBasicId   String
+  medicineCategoryId    String
+  medicineName          String
+  expireDate            String
+  batchNo               String
+  quantity              String
+  salePrice             Float
+  amount                Float
+
+  pharmacyBillBasic     PharmacyBillBasic @relation(fields: [pharmacyBillBasicId], references: [id])
+  medicineCategory      MedicineCategory @relation(fields: [medicineCategoryId], references: [id])
+
+  @@map("pharmacy_bill_detail")
+}
+
+model SupplierBillBasic {
+  id           String   @id @default(cuid())
+  purchaseNo   String   @unique
+  date         DateTime
+  supplierId   String
+  supplierName String
+  file         String?
+  total        Float
+  tax          Float    @default(0)
+  discount     Float    @default(0)
+  netAmount    Float
+  note         String?
+  createdAt    DateTime @default(now())
+
+  supplier     SupplierCategory @relation(fields: [supplierId], references: [id])
+  batchDetails MedicineBatchDetails[]
+
+  @@map("supplier_bill_basic")
+}
+
+model SupplierCategory {
+  id                      String @id @default(cuid())
+  supplierCategory        String
+  contact                 String?
+  supplierPerson          String?
+  supplierPersonContact   String?
+  address                 String?
+
+  supplierBills           SupplierBillBasic[]
+
+  @@map("supplier_category")
+}
+
+// Pathology Management
+model Pathology {
+  id                   String @id @default(cuid())
+  testName             String
+  shortName            String?
+  testType             String?
+  pathologyCategoryId  String
+  unit                 String?
+  subCategory          String?
+  reportDays           String?
+  method               String?
+  chargeId             String
+  createdAt            DateTime @default(now())
+
+  pathologyCategory    PathologyCategory @relation(fields: [pathologyCategoryId], references: [id])
+  charge               Charge @relation(fields: [chargeId], references: [id])
+  reports              PathologyReport[]
+
+  @@map("pathology")
+}
+
+model PathologyCategory {
+  id           String @id @default(cuid())
+  categoryName String
+
+  pathologies  Pathology[]
+
+  @@map("pathology_category")
+}
+
+model PathologyReport {
+  id               String   @id @default(cuid())
+  billNo           String   @unique
+  pathologyId      String
+  patientId        String
+  customerType     String?
+  patientName      String?
+  consultantDoctor String
+  reportingDate    DateTime?
+  description      String?
+  pathologyReport  String?
+  applyCharge      Float
+  generatedBy      String
+  createdAt        DateTime @default(now())
+
+  pathology        Pathology @relation(fields: [pathologyId], references: [id])
+  patient          Patient @relation(fields: [patientId], references: [id])
+  doctor           Staff @relation("PathologyConsultant", fields: [consultantDoctor], references: [id])
+  generatedByUser  User @relation("PathologyReportGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("pathology_report")
+}
+
+// Radiology Management
+model Radiology {
+  id                   String @id @default(cuid())
+  testName             String
+  shortName            String?
+  testType             String?
+  radiologyCategoryId  String
+  subCategory          String?
+  reportDays           String?
+  chargeId             String
+  createdAt            DateTime @default(now())
+
+  radiologyCategory    RadiologyCategory @relation(fields: [radiologyCategoryId], references: [id])
+  charge               Charge @relation(fields: [chargeId], references: [id])
+  reports              RadiologyReport[]
+
+  @@map("radiology")
+}
+
+model RadiologyCategory {
+  id           String @id @default(cuid())
+  categoryName String
+
+  radiologies  Radiology[]
+
+  @@map("radiology_category")
+}
+
+model RadiologyReport {
+  id               String   @id @default(cuid())
+  billNo           String   @unique
+  radiologyId      String
+  patientId        String
+  customerType     String?
+  patientName      String?
+  consultantDoctor String
+  reportingDate    DateTime?
+  description      String?
+  radiologyReport  String?
+  applyCharge      Float
+  generatedBy      String
+  createdAt        DateTime @default(now())
+
+  radiology        Radiology @relation(fields: [radiologyId], references: [id])
+  patient          Patient @relation(fields: [patientId], references: [id])
+  doctor           Staff @relation("RadiologyConsultant", fields: [consultantDoctor], references: [id])
+  generatedByUser  User @relation("RadiologyReportGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("radiology_report")
+}
+
+// Operation Theatre Management
+model OperationTheatre {
+  id               String   @id @default(cuid())
+  billNo           String   @unique
+  patientId        String
+  customerType     String?
+  chargeId         String?
+  operationName    String?
+  date             DateTime?
+  operationType    String?
+  consultantDoctor String?
+  assConsultant1   String?
+  assConsultant2   String?
+  anesthetist      String?
+  anaesthesiaType  String?
+  otTechnician     String?
+  otAssistant      String?
+  result           String?
+  remark           String?
+  height           String?
+  weight           String?
+  bp               String?
+  symptoms         String?
+  applyCharge      Float
+  generatedBy      String
+  createdAt        DateTime @default(now())
+
+  patient          Patient @relation(fields: [patientId], references: [id])
+  charge           Charge? @relation(fields: [chargeId], references: [id])
+  generatedByUser  User @relation("OperationTheatreGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("operation_theatre")
+}
+
+// Blood Bank Management
+model BloodBankStatus {
+  id         String   @id @default(cuid())
+  bloodGroup String
+  status     String
+  createdAt  DateTime @default(now())
+
+  @@map("blood_bank_status")
+}
+
+model BloodDonor {
+  id          String   @id @default(cuid())
+  donorName   String
+  age         String?
+  month       String?
+  bloodGroup  String?
+  gender      Gender?
+  fatherName  String?
+  address     String?
+  contactNo   String?
+  createdAt   DateTime @default(now())
+
+  donorCycles BloodDonorCycle[]
+
+  @@map("blood_donor")
+}
+
+model BloodDonorCycle {
+  id           String   @id @default(cuid())
+  bloodDonorId String
+  institution  String?
+  lot          String?
+  bagNo        String?
+  quantity     String?
+  donateDate   DateTime
+  createdAt    DateTime @default(now())
+
+  bloodDonor   BloodDonor @relation(fields: [bloodDonorId], references: [id])
+
+  @@map("blood_donor_cycle")
+}
+
+model BloodIssue {
+  id           String   @id @default(cuid())
+  billNo       String   @unique
+  dateOfIssue  DateTime?
+  receiveTo    String?
+  bloodGroup   String?
+  gender       Gender?
+  doctor       String?
+  institution  String?
+  technician   String?
+  amount       Float?
+  donorName    String?
+  lot          String?
+  bagNo        String?
+  remark       String?
+  generatedBy  String
+  createdAt    DateTime @default(now())
+
+  patient      Patient? @relation(fields: [receiveTo], references: [id])
+  generatedByUser User @relation("BloodIssueGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("blood_issue")
+}
+
+// Ambulance Management
+model AmbulanceCall {
+  id           String   @id @default(cuid())
+  billNo       String   @unique
+  patientName  String?
+  contactNo    String?
+  address      String?
+  vehicleNo    String?
+  vehicleModel String?
+  driver       String
+  amount       Float?
+  date         DateTime
+  generatedBy  String
+  createdAt    DateTime @default(now())
+
+  patient      Patient? @relation(fields: [patientName], references: [id])
+  generatedByUser User @relation("AmbulanceCallGeneratedBy", fields: [generatedBy], references: [id])
+
+  @@map("ambulance_call")
+}
+
+// Bed Management
+model BedType {
+  id   String @id @default(cuid())
+  name String
+
+  beds Bed[]
+
+  @@map("bed_type")
+}
+
+model BedGroup {
+  id          String  @id @default(cuid())
+  name        String
+  description String
+  floor       String
+  isActive    Boolean @default(true)
+
+  beds        Bed[]
+  ipdDetails  IpdDetails[]
+
+  @@map("bed_group")
+}
+
+model Bed {
+  id          String  @id @default(cuid())
+  name        String
+  bedTypeId   String
+  bedGroupId  String
+  isActive    Boolean @default(true)
+
+  bedType     BedType @relation(fields: [bedTypeId], references: [id])
+  bedGroup    BedGroup @relation(fields: [bedGroupId], references: [id])
+
+  @@map("bed")
+}
+
+model Floor {
+  id          String @id @default(cuid())
+  name        String
+  description String
+
+  @@map("floor")
+}
+
+// Charges Management
+model Charge {
+  id              String @id @default(cuid())
+  chargeType      String
+  chargeCategoryId String
+  description     String
+  code            String
+  standardCharge  Float
+  date            DateTime?
+  status          String?
+
+  chargeCategory  ChargeCategory @relation(fields: [chargeCategoryId], references: [id])
+  pathologies     Pathology[]
+  radiologies     Radiology[]
+  operationTheatres OperationTheatre[]
+  opdCharges      OpdPatientCharges[]
+  ipdCharges      IpdPatientCharges[]
+
+  @@map("charges")
+}
+
+model ChargeCategory {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  chargeType  String
+
+  charges     Charge[]
+
+  @@map("charge_categories")
+}
+
+// Financial Management
+model Income {
+  id          String   @id @default(cuid())
+  incHeadId   String
+  name        String
+  invoiceNo   String
+  date        DateTime
+  amount      Float
+  note        String?
+  documents   String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  incomeHead  IncomeHead @relation(fields: [incHeadId], references: [id])
+
+  @@map("income")
+}
+
+model IncomeHead {
+  id             String  @id @default(cuid())
+  incomeCategory String
+  description    String?
+  isActive       Boolean @default(true)
+  isDeleted      Boolean @default(false)
+  createdAt      DateTime @default(now())
+
+  incomes        Income[]
+
+  @@map("income_head")
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  expHeadId   String
+  name        String
+  invoiceNo   String
+  date        DateTime
+  amount      Float
+  documents   String?
+  note        String?
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  expenseHead ExpenseHead @relation(fields: [expHeadId], references: [id])
+
+  @@map("expenses")
+}
+
+model ExpenseHead {
+  id          String  @id @default(cuid())
+  expCategory String
+  description String?
+  isActive    Boolean @default(true)
+  isDeleted   Boolean @default(false)
+  createdAt   DateTime @default(now())
+
+  expenses    Expense[]
+
+  @@map("expense_head")
+}
+
+// Payment Management
+model Payment {
+  id            String   @id @default(cuid())
+  patientId     String
+  ipdId         String?
+  paidAmount    Float
+  balanceAmount Float
+  totalAmount   Float
+  paymentMode   String
+  note          String?
+  date          DateTime
+  document      String?
+
+  patient       Patient @relation(fields: [patientId], references: [id])
+
+  @@map("payment")
+}
+
+// Medical Records
+model MedicalRecord {
+  id          String   @id @default(cuid())
+  patientId   String
+  doctorId    String?
+  diagnosis   String?
+  treatment   String?
+  notes       String?
+  visitDate   DateTime
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  patient     Patient @relation(fields: [patientId], references: [id])
+  doctor      Staff?  @relation("DoctorMedicalRecords", fields: [doctorId], references: [id])
+  createdBy   User    @relation("CreatedBy", fields: [createdById], references: [id])
+
+  @@map("medical_records")
+}
+
+model Prescription {
+  id          String   @id @default(cuid())
+  patientId   String
+  doctorId    String?
+  medication  String
+  dosage      String
+  frequency   String
+  duration    String
+  instructions String?
+  createdById String
+  createdAt   DateTime @default(now())
+
+  patient     Patient @relation(fields: [patientId], references: [id])
+  doctor      Staff?  @relation("DoctorPrescriptions", fields: [doctorId], references: [id])
+  createdBy   User    @relation("CreatedBy", fields: [createdById], references: [id])
+
+  @@map("prescriptions")
+}
+
+model LabResult {
+  id          String   @id @default(cuid())
+  patientId   String
+  testName    String
+  result      String?
+  normalRange String?
+  unit        String?
+  status      String   @default("pending")
+  testDate    DateTime
+  createdById String
+  createdAt   DateTime @default(now())
+
+  patient     Patient @relation(fields: [patientId], references: [id])
+  createdBy   User    @relation("CreatedBy", fields: [createdById], references: [id])
+
+  @@map("lab_results")
+}
+
+// Birth and Death Records
+model BirthReport {
+  id           String   @id @default(cuid())
+  refNo        String   @unique
+  opdIpdNo     String
+  childName    String
+  childPic     String?
+  gender       Gender
+  birthDate    DateTime
+  weight       String?
+  motherName   String
+  contact      String?
+  motherPic    String?
+  fatherName   String
+  fatherPic    String?
+  birthReport  String?
+  document     String?
+  address      String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("birth_report")
+}
+
+model DeathReport {
+  id           String   @id @default(cuid())
+  opdIpdNo     String
+  patient      String
+  gender       Gender
+  image        String?
+  deathDate    DateTime
+  guardianName String
+  contact      String
+  address      String
+  deathReport  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("death_report")
+}
+
+// Complaint Management
+model ComplaintType {
+  id            String @id @default(cuid())
+  complaintType String
+  description   String
+  createdAt     DateTime @default(now())
+
+  complaints    Complaint[]
+
+  @@map("complaint_type")
+}
+
+model Complaint {
+  id            String   @id @default(cuid())
+  complaintTypeId String
+  source        String
+  name          String
+  contact       String
+  email         String?
+  date          DateTime
+  description   String
+  actionTaken   String?
+  assigned      String?
+  note          String?
+  image         String?
+
+  complaintType ComplaintType @relation(fields: [complaintTypeId], references: [id])
+
+  @@map("complaint")
+}
+
+// Organization Management
+model Organisation {
+  id                  String @id @default(cuid())
+  organisationName    String
+  code                String
+  contactNo           String
+  address             String
+  contactPersonName   String?
+  contactPersonPhone  String?
+
+  @@map("organisation")
+}
+
+// Visitor Management
+model VisitorBook {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  purpose     String
+  whomToMeet  String
+  idCard      String?
+  numberOfPersons Int @default(1)
+  date        DateTime
+  inTime      DateTime?
+  outTime     DateTime?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@map("visitor_book")
+}
+
+// Messaging System
+model Message {
+  id           String   @id @default(cuid())
+  title        String
+  message      String
+  sendMail     Boolean  @default(false)
+  sendSms      Boolean  @default(false)
+  isGroup      Boolean  @default(false)
+  isIndividual Boolean  @default(false)
+  isClass      Boolean  @default(false)
+  groupList    String?
+  userList     String?
+  createdAt    DateTime @default(now())
+
+  @@map("messages")
+}
+
+// System Notifications
+model SystemNotification {
+  id                String   @id @default(cuid())
+  notificationTitle String
+  notificationType  String
+  notificationDesc  String
+  notificationFor   String
+  receiverId        String
+  date              DateTime
+  isActive          Boolean  @default(true)
+
+  @@map("system_notification")
+}
+
