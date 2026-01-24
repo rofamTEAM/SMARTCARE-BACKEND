@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+export const createPatientSchema = z.object({
+  patientName: z.string().min(2, 'Patient name must be at least 2 characters'),
+  age: z.string().optional(),
+  month: z.string().optional(),
+  mobileNo: z.string().optional(),
+  email: z.string().email('Invalid email format').optional(),
+  dob: z.string().datetime().optional(),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+  maritalStatus: z.string().optional(),
+  bloodGroup: z.enum(['A_POSITIVE', 'A_NEGATIVE', 'B_POSITIVE', 'B_NEGATIVE', 'AB_POSITIVE', 'AB_NEGATIVE', 'O_POSITIVE', 'O_NEGATIVE']).optional(),
+  address: z.string().optional(),
+  guardianName: z.string().optional(),
+  guardianPhone: z.string().optional(),
+  guardianAddress: z.string().optional(),
+  guardianEmail: z.string().email().optional(),
+  knownAllergies: z.string().optional(),
+  organisation: z.string().optional(),
+  creditLimit: z.string().optional(),
+  image: z.string().optional(),
+  patientType: z.string().optional(),
+  oldPatient: z.string().optional(),
+  note: z.string().optional()
+});
+
+export const updatePatientSchema = z.object({
+  patientName: z.string().min(2, 'Patient name must be at least 2 characters').optional(),
+  age: z.string().optional(),
+  month: z.string().optional(),
+  mobileNo: z.string().optional(),
+  email: z.string().email('Invalid email format').optional(),
+  dob: z.string().datetime().optional(),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+  maritalStatus: z.string().optional(),
+  bloodGroup: z.enum(['A_POSITIVE', 'A_NEGATIVE', 'B_POSITIVE', 'B_NEGATIVE', 'AB_POSITIVE', 'AB_NEGATIVE', 'O_POSITIVE', 'O_NEGATIVE']).optional(),
+  address: z.string().optional(),
+  guardianName: z.string().optional(),
+  guardianPhone: z.string().optional(),
+  guardianAddress: z.string().optional(),
+  guardianEmail: z.string().email().optional(),
+  knownAllergies: z.string().optional(),
+  organisation: z.string().optional(),
+  creditLimit: z.string().optional(),
+  image: z.string().optional(),
+  patientType: z.string().optional(),
+  oldPatient: z.string().optional(),
+  note: z.string().optional(),
+  isActive: z.boolean().optional(),
+  discharged: z.string().optional()
+});
