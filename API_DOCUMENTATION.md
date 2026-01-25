@@ -1,246 +1,240 @@
-# Hospital Management System API
+# Hospital Management System API Documentation
 
-Complete REST API for Hospital Management System built with Express.js, Prisma ORM, and Neon PostgreSQL.
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 16+
-- Neon PostgreSQL database
-- MySQL database (for migration)
-
-### Installation
-
-```bash
-cd backend
-npm install
-npx prisma generate
-npx prisma db push
-npm run dev
+## Base URL
+```
+http://localhost:3001/api/v1
 ```
 
-## 📋 API Endpoints
-
-### Authentication
-All admin routes require JWT authentication:
+## Authentication
+All endpoints (except auth/login and auth/register) require JWT token in Authorization header:
 ```
-Authorization: Bearer <token>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-### Base URL
-```
-http://localhost:5000/api
-```
+## API Endpoints
 
-## 🏥 Admin Routes
+### 1. Authentication
 
-### Dashboard
+#### Register User
 ```http
-GET /admin/dashboard/stats
-```
-Returns comprehensive dashboard statistics.
+POST /auth/register
+Content-Type: application/json
 
-### Staff Management
-```http
-POST   /admin/staff              # Create staff
-GET    /admin/staff              # Get all staff (paginated)
-PUT    /admin/staff/:id          # Update staff
-DELETE /admin/staff/:id          # Delete staff
-```
-
-**Create Staff Example:**
-```json
 {
-  \"email\": \"doctor@hospital.com\",\n  \"password\": \"password123\",\n  \"name\": \"Dr. John Doe\",\n  \"role\": \"DOCTOR\",\n  \"employeeId\": \"DOC001\",\n  \"department\": \"Cardiology\",\n  \"designation\": \"Senior Doctor\",\n  \"specialization\": \"Heart Surgery\",\n  \"contactNo\": \"+1234567890\"\n}
+  "email": "admin@hospital.com",
+  "password": "password123",
+  "name": "Admin User",
+  "roleEnum": "ADMIN"
+}
 ```
 
-### Patient Management
+#### Login User
 ```http
-POST   /admin/patients           # Create patient
-GET    /admin/patients           # Get all patients (paginated)
-PUT    /admin/patients/:id       # Update patient
-DELETE /admin/patients/:id       # Deactivate patient
-```
+POST /auth/login
+Content-Type: application/json
 
-**Create Patient Example:**
-```json
 {
-  \"patientName\": \"Jane Smith\",\n  \"mobileNo\": \"+1234567890\",\n  \"email\": \"jane@email.com\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"gender\": \"FEMALE\",\n  \"bloodGroup\": \"O+\",\n  \"address\": \"123 Main St, City\"\n}
+  "email": "admin@hospital.com",
+  "password": "password123"
+}
 ```
 
-### Appointment Management
+#### Get Current User
 ```http
-POST   /admin/appointments       # Create appointment
-GET    /admin/appointments       # Get appointments (paginated)
-PUT    /admin/appointments/:id   # Update appointment
+GET /auth/me
+Authorization: Bearer YOUR_TOKEN
 ```
 
-## 🏥 Medical Routes
-
-### OPD Management
+#### Logout
 ```http
-POST   /admin/opd               # Create OPD record
-GET    /admin/opd               # Get OPD records
-PUT    /admin/opd/:id           # Update OPD record
+POST /auth/logout
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### IPD Management
+### 2. Patient Management
+
+#### Create Patient
 ```http
-POST   /admin/ipd               # Create IPD record
-GET    /admin/ipd               # Get IPD records
-PUT    /admin/ipd/:id/discharge # Discharge patient
+POST /patients
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "patientName": "John Doe",
+  "age": 30,
+  "gender": "Male",
+  "email": "john@example.com",
+  "mobileno": "1234567890",
+  "bloodGroup": "O+",
+  "address": "123 Main St",
+  "guardianName": "Jane Doe",
+  "guardianPhone": "0987654321",
+  "guardianEmail": "jane@example.com",
+  "maritalStatus": "Single",
+  "patientType": "General",
+  "organisation": "Self",
+  "knownAllergies": "None"
+}
 ```
 
-### Medical Records
+#### Get All Patients
 ```http
-POST   /admin/medical-records   # Create medical record
-GET    /admin/medical-records   # Get medical records
+GET /patients?page=1&limit=10&search=john&status=active
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Prescriptions
+#### Get Patient by ID
 ```http
-POST   /admin/prescriptions     # Create prescription
-GET    /admin/prescriptions     # Get prescriptions
-PUT    /admin/prescriptions/:id # Update prescription
+GET /patients/1
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Lab Results
+#### Update Patient
 ```http
-POST   /admin/lab-results       # Create lab result
-GET    /admin/lab-results       # Get lab results
-PUT    /admin/lab-results/:id   # Update lab result
+PUT /patients/1
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "patientName": "John Updated",
+  "email": "john.updated@example.com"
+}
 ```
 
-## 💊 Pharmacy Routes
-
-### Medicine Categories
+#### Delete Patient
 ```http
-POST   /admin/pharmacy/categories    # Create category
-GET    /admin/pharmacy/categories    # Get categories
+DELETE /patients/1
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Medicines
+### 3. Staff Management
+
+#### Create Staff
 ```http
-POST   /admin/pharmacy/medicines     # Create medicine
-GET    /admin/pharmacy/medicines     # Get medicines (paginated)
-PUT    /admin/pharmacy/medicines/:id # Update medicine
-GET    /admin/pharmacy/medicines/search # Search medicines
+POST /staff
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "employeeId": "EMP001",
+  "name": "Dr. Smith",
+  "surname": "Johnson",
+  "department": "Cardiology",
+  "designation": "Doctor",
+  "qualification": "MBBS, MD",
+  "specialization": "Heart Surgery",
+  "email": "dr.smith@hospital.com",
+  "contactNo": "9876543210",
+  "gender": "Male",
+  "dob": "1980-01-01",
+  "maritalStatus": "Married",
+  "dateOfJoining": "2020-01-01",
+  "localAddress": "123 Hospital St",
+  "permanentAddress": "456 Home St",
+  "bloodGroup": "A+",
+  "basicSalary": "50000"
+}
 ```
 
-### Medicine Batches
+#### Get All Staff
 ```http
-POST   /admin/pharmacy/batches       # Add batch
-GET    /admin/pharmacy/batches       # Get batches
+GET /staff?page=1&limit=10&department=Cardiology&search=smith
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Suppliers
+#### Get Staff by ID
 ```http
-POST   /admin/pharmacy/suppliers     # Create supplier
-GET    /admin/pharmacy/suppliers     # Get suppliers
+GET /staff/1
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Purchases
+#### Update Staff
 ```http
-POST   /admin/pharmacy/purchases     # Create purchase
-GET    /admin/pharmacy/purchases     # Get purchases
+PUT /staff/1
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Dr. Smith Updated",
+  "specialization": "Advanced Heart Surgery"
+}
 ```
 
-### Pharmacy Bills
+#### Delete Staff
 ```http
-POST   /admin/pharmacy/bills         # Create bill
-GET    /admin/pharmacy/bills         # Get bills
+DELETE /staff/1
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Stock Reports
+### 4. Appointment Management
+
+#### Create Appointment
 ```http
-GET    /admin/pharmacy/stock-report  # Get stock report
+POST /appointments
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "patientId": 1,
+  "appointmentNo": "APT001",
+  "date": "2024-01-25T10:00:00Z",
+  "patientName": "John Doe",
+  "gender": "Male",
+  "email": "john@example.com",
+  "mobileno": "1234567890",
+  "doctor": "Dr. Smith",
+  "amount": "500",
+  "message": "Regular checkup",
+  "source": "Online",
+  "age": 30,
+  "address": "123 Main St"
+}
 ```
 
-## 💰 Billing Routes
-
-### Payment Methods
+#### Get All Appointments
 ```http
-POST   /admin/billing/payment-methods # Create payment method
-GET    /admin/billing/payment-methods # Get payment methods
+GET /appointments?page=1&limit=10&status=Scheduled&doctor=Dr.%20Smith&date=2024-01-25
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### Charges
+#### Get Appointment by ID
 ```http
-POST   /admin/billing/charges         # Create charge
-GET    /admin/billing/charges         # Get charges
+GET /appointments/1
+Authorization: Bearer YOUR_TOKEN
 ```
 
-### OPD Billing
+#### Update Appointment
 ```http
-POST   /admin/billing/opd             # Create OPD bill
-GET    /admin/billing/opd             # Get OPD bills
+PUT /appointments/1
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "appointmentStatus": "Confirmed",
+  "date": "2024-01-25T11:00:00Z"
+}
 ```
 
-### IPD Billing
+#### Cancel Appointment
 ```http
-POST   /admin/billing/ipd             # Create IPD bill
+PUT /appointments/1/cancel
+Authorization: Bearer YOUR_TOKEN
+Content-Type: application/json
+
+{
+  "reason": "Patient requested cancellation"
+}
 ```
 
-### Payments
-```http
-POST   /admin/billing/payments        # Create payment
-GET    /admin/billing/payments        # Get payments
-PUT    /admin/billing/payments/:id/status # Update payment status
-```
-
-### Income Management
-```http
-POST   /admin/billing/income-heads    # Create income head
-POST   /admin/billing/incomes         # Create income
-GET    /admin/billing/incomes         # Get incomes
-```
-
-### Expense Management
-```http
-POST   /admin/billing/expense-heads   # Create expense head
-POST   /admin/billing/expenses        # Create expense
-GET    /admin/billing/expenses        # Get expenses
-```
-
-### Financial Reports
-```http
-GET    /admin/billing/financial-summary # Get financial summary
-```
-
-## 📊 Query Parameters
-
-### Pagination
-```
-?page=1&limit=10
-```
-
-### Search
-```
-?search=john
-```
-
-### Filtering
-```
-?status=ACTIVE&department=Cardiology
-```
-
-### Date Range
-```
-?dateFrom=2024-01-01&dateTo=2024-12-31
-```
-
-## 📝 Response Format
+## Response Format
 
 ### Success Response
 ```json
 {
-  \"success\": true,
-  \"data\": {},
-  \"pagination\": {
-    \"page\": 1,
-    \"limit\": 10,
-    \"total\": 100,
-    \"pages\": 10
+  "success": true,
+  "message": "Operation successful",
+  "data": {
+    // Response data
   }
 }
 ```
@@ -248,96 +242,78 @@ GET    /admin/billing/financial-summary # Get financial summary
 ### Error Response
 ```json
 {
-  \"success\": false,
-  \"message\": \"Error description\",
-  \"errors\": []
+  "success": false,
+  "message": "Error message",
+  "error": "Detailed error information"
 }
 ```
 
-## 🔒 Security Features
-
-- **JWT Authentication** - Secure token-based auth
-- **Role-based Access** - Admin/Staff/User permissions
-- **Rate Limiting** - API abuse prevention
-- **Input Validation** - Request data validation
-- **CORS Protection** - Cross-origin security
-- **Helmet Security** - HTTP headers protection
-
-## 🗄️ Database Features
-
-- **Prisma ORM** - Type-safe database access
-- **PostgreSQL** - Robust relational database
-- **Neon DB** - Serverless PostgreSQL
-- **Auto-migrations** - Schema version control
-- **Connection pooling** - Optimized performance
-
-## 📈 Performance
-
-- **Pagination** - Efficient data loading
-- **Indexing** - Optimized queries
-- **Caching** - Response optimization
-- **Connection pooling** - Database efficiency
-
-## 🧪 Testing
-
-```bash
-# Run tests
-npm test
-
-# Run with coverage
-npm run test:coverage
+### Paginated Response
+```json
+{
+  "success": true,
+  "message": "Data retrieved successfully",
+  "data": {
+    "items": [...],
+    "pagination": {
+      "page": 1,
+      "limit": 10,
+      "total": 100,
+      "pages": 10
+    }
+  }
+}
 ```
 
-## 📦 Deployment
+## Environment Variables Required
 
-### Environment Variables
 ```env
-DATABASE_URL=\"postgresql://user:pass@host/db\"
-JWT_SECRET=\"your-jwt-secret\"
-NODE_ENV=\"production\"
-PORT=\"5000\"
+PORT=3001
+NODE_ENV=development
+FRONTEND_URL=http://localhost:3000
+JWT_SECRET=your-super-secret-jwt-key-here
+JWT_REFRESH_SECRET=your-super-secret-refresh-jwt-key-here
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+DATABASE_URL=your-postgresql-connection-string
+RESEND_API_KEY=your-resend-api-key
+UPLOADTHING_SECRET=your-uploadthing-secret
+UPLOADTHING_APP_ID=your-uploadthing-app-id
 ```
 
-### Production Build
-```bash
-npm run build
-npm start
-```
+## Testing Steps
 
-## 🔧 Development
+1. **Start the server**: `npm run dev`
+2. **Register a user** using POST /auth/register
+3. **Login** using POST /auth/login to get access token
+4. **Use the access token** in Authorization header for all subsequent requests
+5. **Test endpoints** in this order:
+   - Authentication endpoints
+   - Patient management
+   - Staff management
+   - Appointment management
 
-### Database Operations
-```bash
-# Generate Prisma client
-npx prisma generate
+## Status Codes
 
-# Push schema changes
-npx prisma db push
+- `200` - Success
+- `201` - Created
+- `400` - Bad Request
+- `401` - Unauthorized
+- `403` - Forbidden
+- `404` - Not Found
+- `500` - Internal Server Error
 
-# View database
-npx prisma studio
+## Features Implemented
 
-# Run migrations
-npm run migrate
-```
-
-### Code Standards
-- **ESLint** - Code linting
-- **Prettier** - Code formatting
-- **Husky** - Git hooks
-- **Conventional Commits** - Commit standards
-
-## 📚 Additional Resources
-
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [Express.js Guide](https://expressjs.com)
-- [Neon Database](https://neon.tech/docs)
-- [JWT Authentication](https://jwt.io)
-
-## 🆘 Support
-
-For issues and questions:
-1. Check the API documentation
-2. Review error messages and logs
-3. Verify database connections
-4. Ensure proper authentication
+✅ JWT Authentication with refresh tokens
+✅ Role-based access control
+✅ Patient management (CRUD)
+✅ Staff management (CRUD)
+✅ Appointment management with email notifications
+✅ Email integration with Resend
+✅ File upload support with UploadThing
+✅ Pagination and search functionality
+✅ Input validation and error handling
+✅ Database integration with Prisma ORM
+✅ TypeScript support
+✅ Comprehensive API documentation

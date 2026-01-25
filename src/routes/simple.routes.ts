@@ -45,13 +45,13 @@ router.post('/auth/register', async (req, res) => {
 
     const accessToken = jwt.sign(
       { userId: user.id, role: user.roleEnum },
-      process.env.JWT_SECRET || 'fallback-secret',
+      process.env.JWT_SECRET!,
       { expiresIn: '15m' }
     );
 
     const refreshToken = jwt.sign(
       { userId: user.id, role: user.roleEnum },
-      process.env.JWT_REFRESH_SECRET || 'fallback-refresh-secret',
+      process.env.JWT_REFRESH_SECRET!,
       { expiresIn: '7d' }
     );
 
@@ -107,13 +107,13 @@ router.post('/auth/login', async (req, res) => {
 
     const accessToken = jwt.sign(
       { userId: user.id, role: user.roleEnum },
-      process.env.JWT_SECRET || 'fallback-secret',
+      process.env.JWT_SECRET!,
       { expiresIn: '15m' }
     );
 
     const refreshToken = jwt.sign(
       { userId: user.id, role: user.roleEnum },
-      process.env.JWT_REFRESH_SECRET || 'fallback-refresh-secret',
+      process.env.JWT_REFRESH_SECRET!,
       { expiresIn: '7d' }
     );
 

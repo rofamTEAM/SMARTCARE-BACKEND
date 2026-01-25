@@ -68,3 +68,9 @@ Thumbs.db
 # Test files
 test-*.js
 comprehensive-test.js
+
+# Legacy PHP files
+hospital/
+
+# Amazon Q
+.amazonq/
