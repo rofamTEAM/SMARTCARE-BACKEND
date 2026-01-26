@@ -83,7 +83,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         password: hashedPassword,
         role: roleEnum || 'USER',
         childs: '',
-        verificationCode: ''
+        verificationCode: '',
+        isActive: 'yes'
       }
     });
 
@@ -96,7 +97,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         user: {
           id: user.id,
           email: user.username,
-          name: user.username,
+          name: name || user.username,
           role: user.role
         },
         tokens: {
