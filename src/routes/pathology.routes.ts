@@ -8,6 +8,9 @@ const router = Router();
 
 router.use(authenticate);
 
+// Stats endpoint
+router.get('/stats', pathologyController.getPathologyStats);
+
 // Base route
 router.get('/', pathologyController.getAllTests);
 

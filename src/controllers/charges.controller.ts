@@ -14,16 +14,29 @@ export const getCharges = async (req: Request, res: Response) => {
 
 export const createCharge = async (req: Request, res: Response) => {
   try {
-    const charge = await prisma.charges.create({ data: req.body });
-    res.json({ success: true, data: charge });
+    const chargeData = {
+      ...req.body,
+      date: new Date(req.body.date)
+    };
+    const charge = await prisma.charges.create({ data: chargeData });
+    res.status(201).json({ 
+      success: true, 
+      message: 'Charge created successfully',
+      data: { charge } 
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Failed to create charge' });
+    console.error('Create charge error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to create charge',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 };
 
 export const getChargeCategories = async (req: Request, res: Response) => {
   try {
-    const categories = await prisma.chargeCategories.findMany();
+    const categories = await (prisma as any).charge_categories.findMany();
     res.json({ success: true, data: categories });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch charge categories' });
@@ -32,7 +45,7 @@ export const getChargeCategories = async (req: Request, res: Response) => {
 
 export const createChargeCategory = async (req: Request, res: Response) => {
   try {
-    const category = await prisma.chargeCategories.create({ data: req.body });
+    const category = await (prisma as any).charge_categories.create({ data: req.body });
     res.json({ success: true, data: category });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to create charge category' });
@@ -41,7 +54,7 @@ export const createChargeCategory = async (req: Request, res: Response) => {
 
 export const getDoctorCharges = async (req: Request, res: Response) => {
   try {
-    const charges = await prisma.consultCharges.findMany();
+    const charges = await (prisma as any).consult_charges.findMany();
     res.json({ success: true, data: charges });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch doctor charges' });

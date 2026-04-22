@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 export const getVisitors = async (req: Request, res: Response) => {
   try {
-    const visitors = await prisma.visitorsBook.findMany();
+    const visitors = await (prisma as any).visitors_book.findMany();
     res.json({ success: true, data: visitors });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch visitors' });
@@ -14,7 +14,7 @@ export const getVisitors = async (req: Request, res: Response) => {
 
 export const addVisitor = async (req: Request, res: Response) => {
   try {
-    const visitor = await prisma.visitorsBook.create({ data: req.body });
+    const visitor = await (prisma as any).visitors_book.create({ data: req.body });
     res.json({ success: true, data: visitor });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to add visitor' });
@@ -23,7 +23,7 @@ export const addVisitor = async (req: Request, res: Response) => {
 
 export const getCalls = async (req: Request, res: Response) => {
   try {
-    const calls = await prisma.generalCalls.findMany();
+    const calls = await (prisma as any).general_calls.findMany();
     res.json({ success: true, data: calls });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch calls' });
@@ -32,7 +32,7 @@ export const getCalls = async (req: Request, res: Response) => {
 
 export const logCall = async (req: Request, res: Response) => {
   try {
-    const call = await prisma.generalCalls.create({ data: req.body });
+    const call = await (prisma as any).general_calls.create({ data: req.body });
     res.json({ success: true, data: call });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to log call' });

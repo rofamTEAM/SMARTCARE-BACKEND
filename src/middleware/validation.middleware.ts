@@ -5,6 +5,7 @@ import { ApiResponse } from '@/types/api.types';
 export const validateRequest = (schema: ZodSchema) => {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
+      console.log('Request body:', req.body); // Debug log
       schema.parse(req.body);
       next();
     } catch (error) {

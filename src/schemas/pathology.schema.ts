@@ -4,12 +4,12 @@ export const createTestSchema = z.object({
   testName: z.string().min(1, 'Test name is required'),
   shortName: z.string().optional(),
   testType: z.string().optional(),
-  pathologyCategoryId: z.string().cuid('Invalid category ID'),
+  pathologyCategoryId: z.string().min(1, 'Category ID is required'),
   unit: z.string().min(1, 'Unit is required'),
   subCategory: z.string().min(1, 'Sub category is required'),
   reportDays: z.string().min(1, 'Report days is required'),
   method: z.string().min(1, 'Method is required'),
-  chargeId: z.string().cuid('Invalid charge ID')
+  chargeId: z.number().int().positive('Invalid charge ID')
 });
 
 export const updateTestSchema = createTestSchema.partial();

@@ -1,6 +1,3 @@
-// This is your Prisma schema file for the Hospital Management System
-// Learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,1873 +7,1713 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model AmbulanceCall {
-  id           Int       @id @default(autoincrement())
-  billNo       String    @map("bill_no") @db.VarChar(200)
-  patientName  String?   @map("patient_name") @db.VarChar(50)
-  contactNo    String?   @map("contact_no") @db.VarChar(30)
-  address      String?   @db.VarChar(255)
-  vehicleNo    String?   @map("vehicle_no") @db.VarChar(20)
-  vehicleModel String?   @map("vehicle_model") @db.VarChar(20)
-  driver       String    @db.VarChar(100)
-  amount       Decimal?  @db.Decimal(15, 2)
-  date         DateTime
-  createdAt    DateTime? @default(now()) @map("created_at")
-  generatedBy  Int       @map("generated_by")
-
-  @@map("ambulance_call")
+model Physiotherapy {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  patient_id        Int
+  customer_type     String?   @db.VarChar(50)
+  charge_id         String?   @db.VarChar(11)
+  operation_name    String?   @db.VarChar(100)
+  date              DateTime? @db.Date
+  operation_type    String?   @db.VarChar(100)
+  consultant_doctor String?   @db.VarChar(100)
+  ass_consultant_1  String?   @db.VarChar(50)
+  ass_consultant_2  String?   @db.VarChar(50)
+  anesthetist       String?   @db.VarChar(50)
+  anaethesia_type   String?   @db.VarChar(50)
+  ot_technician     String?   @db.VarChar(100)
+  ot_assistant      String?   @db.VarChar(100)
+  result            String?   @db.VarChar(50)
+  remark            String?   @db.VarChar(255)
+  height            String    @db.VarChar(200)
+  weight            String    @db.VarChar(200)
+  bp                String    @db.VarChar(200)
+  symptoms          String    @db.VarChar(200)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
 }
 
-model Appointment {
+model ambulance_call {
+  id            Int       @id @default(autoincrement())
+  bill_no       String    @db.VarChar(200)
+  patient_name  String?   @db.VarChar(50)
+  contact_no    String?   @db.VarChar(30)
+  address       String?   @db.VarChar(255)
+  vehicle_no    String?   @db.VarChar(20)
+  vehicle_model String?   @db.VarChar(20)
+  driver        String    @db.VarChar(100)
+  amount        Decimal?  @db.Decimal(15, 2)
+  date          DateTime
+  created_at    DateTime? @default(now())
+  generated_by  Int
+}
+
+model appointment {
   id                 Int       @id @default(autoincrement())
-  patientId          Int       @map("patient_id")
-  appointmentNo      String    @map("appointment_no") @db.VarChar(100)
+  patient_id         Int
+  appointment_no     String    @db.VarChar(100)
   date               DateTime?
-  patientName        String?   @map("patient_name") @db.VarChar(50)
+  patient_name       String?   @db.VarChar(50)
   gender             String?   @db.VarChar(10)
   email              String?   @db.VarChar(100)
   mobileno           String?   @db.VarChar(50)
   doctor             String?   @db.VarChar(50)
+  doctorId           Int?      @map("doctor_id")
   amount             String    @db.VarChar(200)
   message            String?   @db.VarChar(255)
-  appointmentStatus  String?   @map("appointment_status") @db.VarChar(11)
+  appointment_status String?   @db.VarChar(11)
   source             String    @db.VarChar(100)
-  createdAt          DateTime  @default(now()) @map("created_at")
-  isOpd              String    @map("is_opd") @db.VarChar(200)
-  isIpd              String    @map("is_ipd") @db.VarChar(200)
+  created_at         DateTime  @default(now())
+  is_opd             String    @db.VarChar(200)
+  is_ipd             String    @db.VarChar(200)
   age                Int?
   address            String?   @db.VarChar(255)
-
-  @@map("appointment")
 }
 
-model Bed {
-  id          Int    @id @default(autoincrement())
-  name        String @db.VarChar(100)
-  bedTypeId   Int    @map("bed_type_id")
-  bedGroupId  Int    @map("bed_group_id")
-  isActive    String @map("is_active") @db.VarChar(100)
-
-  @@map("bed")
+model bed {
+  id           Int    @id @default(autoincrement())
+  name         String @db.VarChar(100)
+  bed_type_id  Int
+  bed_group_id Int
+  is_active    String @db.VarChar(100)
 }
 
-model BedGroup {
+model bed_group {
   id          Int    @id @default(autoincrement())
   name        String @db.VarChar(200)
   description String @db.VarChar(200)
   floor       String @db.VarChar(100)
-  isActive    Int    @map("is_active")
-
-  @@map("bed_group")
+  is_active   Int
 }
 
-model BedType {
+model bed_type {
   id   Int    @id @default(autoincrement())
   name String @db.VarChar(100)
-
-  @@map("bed_type")
 }
 
-model BirthReport {
+model birth_report {
+  id           Int      @id @default(autoincrement())
+  ref_no       String   @db.VarChar(200)
+  opd_ipd_no   String   @db.VarChar(200)
+  child_name   String   @db.VarChar(200)
+  child_pic    String   @db.VarChar(200)
+  gender       String   @db.VarChar(200)
+  birth_date   DateTime
+  weight       String   @db.VarChar(200)
+  mother_name  String   @db.VarChar(200)
+  contact      String   @db.VarChar(200)
+  mother_pic   String   @db.VarChar(200)
+  father_name  String   @db.VarChar(200)
+  father_pic   String   @db.VarChar(200)
+  birth_report String
+  document     String   @db.VarChar(200)
+  address      String   @db.VarChar(200)
+  is_active    String   @db.VarChar(200)
+  created_at   DateTime @default(now())
+}
+
+model blood_bank_status {
+  id          Int      @id @default(autoincrement())
+  blood_group String?  @db.VarChar(3)
+  status      String?  @db.VarChar(50)
+  ceated_at   DateTime @default(now())
+}
+
+model blood_donor {
+  id          Int      @id @default(autoincrement())
+  donor_name  String?  @db.VarChar(100)
+  age         String?  @db.VarChar(11)
+  month       String?  @db.VarChar(20)
+  blood_group String?  @db.VarChar(11)
+  gender      String?  @db.VarChar(11)
+  father_name String?  @db.VarChar(100)
+  address     String?  @db.VarChar(200)
+  contact_no  String?  @db.VarChar(20)
+  created_at  DateTime @default(now())
+}
+
+model blood_donor_cycle {
   id             Int      @id @default(autoincrement())
-  refNo          String   @map("ref_no") @db.VarChar(200)
-  opdIpdNo       String   @map("opd_ipd_no") @db.VarChar(200)
-  childName      String   @map("child_name") @db.VarChar(200)
-  childPic       String   @map("child_pic") @db.VarChar(200)
-  gender         String   @db.VarChar(200)
-  birthDate      DateTime @map("birth_date")
-  weight         String   @db.VarChar(200)
-  motherName     String   @map("mother_name") @db.VarChar(200)
-  contact        String   @db.VarChar(200)
-  motherPic      String   @map("mother_pic") @db.VarChar(200)
-  fatherName     String   @map("father_name") @db.VarChar(200)
-  fatherPic      String   @map("father_pic") @db.VarChar(200)
-  birthReport    String   @map("birth_report") @db.Text
-  document       String   @db.VarChar(200)
-  address        String   @db.VarChar(200)
-  isActive       String   @map("is_active") @db.VarChar(200)
-  createdAt      DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("birth_report")
+  blood_donor_id Int
+  institution    String?  @db.VarChar(100)
+  lot            String?  @db.VarChar(11)
+  bag_no         String?  @db.VarChar(11)
+  quantity       String?  @db.VarChar(11)
+  donate_date    DateTime @db.Date
+  created_at     DateTime @default(now())
 }
 
-model BloodBankStatus {
-  id         Int      @id @default(autoincrement())
-  bloodGroup String?  @map("blood_group") @db.VarChar(3)
-  status     String?  @db.VarChar(50)
-  ceatedAt   DateTime @default(now()) @map("ceated_at")
-
-  @@map("blood_bank_status")
+model blood_issue {
+  id            Int       @id @default(autoincrement())
+  bill_no       String    @db.VarChar(200)
+  date_of_issue DateTime?
+  recieve_to    String?   @db.VarChar(50)
+  blood_group   String?   @db.VarChar(50)
+  gender        String?   @db.VarChar(50)
+  doctor        String?   @db.VarChar(200)
+  institution   String?   @db.VarChar(100)
+  technician    String?   @db.VarChar(50)
+  amount        Decimal?  @db.Decimal(15, 2)
+  donor_name    String?   @db.VarChar(50)
+  lot           String?   @db.VarChar(20)
+  bag_no        String?   @db.VarChar(20)
+  remark        String?   @db.VarChar(255)
+  created_at    DateTime  @default(now())
+  generated_by  Int
 }
 
-model BloodDonor {
-  id         Int      @id @default(autoincrement())
-  donorName  String?  @map("donor_name") @db.VarChar(100)
-  age        String?  @db.VarChar(11)
-  month      String?  @db.VarChar(20)
-  bloodGroup String?  @map("blood_group") @db.VarChar(11)
-  gender     String?  @db.VarChar(11)
-  fatherName String?  @map("father_name") @db.VarChar(100)
-  address    String?  @db.VarChar(200)
-  contactNo  String?  @map("contact_no") @db.VarChar(20)
-  createdAt  DateTime @default(now()) @map("created_at")
-
-  @@map("blood_donor")
-}
-
-model BloodDonorCycle {
-  id            Int      @id @default(autoincrement())
-  bloodDonorId  Int      @map("blood_donor_id")
-  institution   String?  @db.VarChar(100)
-  lot           String?  @db.VarChar(11)
-  bagNo         String?  @map("bag_no") @db.VarChar(11)
-  quantity      String?  @db.VarChar(11)
-  donateDate    DateTime @map("donate_date") @db.Date
-  createdAt     DateTime @default(now()) @map("created_at")
-
-  @@map("blood_donor_cycle")
-}
-
-model BloodIssue {
-  id           Int       @id @default(autoincrement())
-  billNo       String    @map("bill_no") @db.VarChar(200)
-  dateOfIssue  DateTime? @map("date_of_issue")
-  recieveTo    String?   @map("recieve_to") @db.VarChar(50)
-  bloodGroup   String?   @map("blood_group") @db.VarChar(50)
-  gender       String?   @db.VarChar(50)
-  doctor       String?   @db.VarChar(200)
-  institution  String?   @db.VarChar(100)
-  technician   String?   @db.VarChar(50)
-  amount       Decimal?  @db.Decimal(15, 2)
-  donorName    String?   @map("donor_name") @db.VarChar(50)
-  lot          String?   @db.VarChar(20)
-  bagNo        String?   @map("bag_no") @db.VarChar(20)
-  remark       String?   @db.VarChar(255)
-  createdAt    DateTime  @default(now()) @map("created_at")
-  generatedBy  Int       @map("generated_by")
-
-  @@map("blood_issue")
-}
-
-model Charges {
-  id             Int      @id @default(autoincrement())
-  chargeType     String   @map("charge_type") @db.VarChar(200)
-  chargeCategory String   @map("charge_category") @db.VarChar(200)
-  description    String   @db.VarChar(200)
-  code           String   @db.VarChar(100)
-  standardCharge String   @map("standard_charge") @db.VarChar(200)
-  date           DateTime @db.Date
-  status         String   @db.VarChar(100)
-
-  @@map("charges")
-}
-
-model ChargeCategories {
+model charge_categories {
   id          Int    @id @default(autoincrement())
   name        String @db.VarChar(200)
   description String @db.VarChar(200)
-  chargeType  String @map("charge_type") @db.VarChar(200)
-
-  @@map("charge_categories")
+  charge_type String @db.VarChar(200)
 }
 
-model Complaint {
-  id            Int      @id @default(autoincrement())
-  complaintType String   @map("complaint_type") @db.VarChar(100)
-  source        String   @db.VarChar(100)
-  name          String   @db.VarChar(100)
-  contact       String   @db.VarChar(15)
-  email         String   @db.VarChar(200)
-  date          DateTime @db.Date
-  description   String   @db.Text
-  actionTaken   String   @map("action_taken") @db.VarChar(200)
-  assigned      String   @db.VarChar(50)
-  note          String   @db.Text
-  image         String   @db.VarChar(100)
-
-  @@map("complaint")
+model charges {
+  id              Int      @id @default(autoincrement())
+  charge_type     String   @db.VarChar(200)
+  charge_category String   @db.VarChar(200)
+  description     String   @db.VarChar(200)
+  code            String   @db.VarChar(100)
+  standard_charge String   @db.VarChar(200)
+  date            DateTime @db.Date
+  status          String   @db.VarChar(100)
 }
 
-model ComplaintType {
-  id            Int      @id @default(autoincrement())
-  complaintType String   @map("complaint_type") @db.VarChar(100)
-  description   String   @db.Text
-  createdAt     DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("complaint_type")
-}
-
-model ConsultantRegister {
-  id          Int     @id @default(autoincrement())
-  patientId   Int     @map("patient_id")
-  ipdId       Int     @map("ipd_id")
-  date        String? @db.VarChar(100)
-  insDate     String? @map("ins_date") @db.VarChar(50)
-  instruction String  @db.VarChar(200)
-  consDoctor  Int     @map("cons_doctor")
-
-  @@map("consultant_register")
-}
-
-model ConsultCharges {
+model complaint {
   id             Int      @id @default(autoincrement())
-  doctor         Int
-  standardCharge String   @map("standard_charge") @db.VarChar(200)
+  complaint_type String   @db.VarChar(100)
+  source         String   @db.VarChar(100)
+  name           String   @db.VarChar(100)
+  contact        String   @db.VarChar(15)
+  email          String   @db.VarChar(200)
   date           DateTime @db.Date
-  status         String   @db.VarChar(200)
-
-  @@map("consult_charges")
+  description    String
+  action_taken   String   @db.VarChar(200)
+  assigned       String   @db.VarChar(50)
+  note           String
+  image          String   @db.VarChar(100)
 }
 
-model Contents {
+model complaint_type {
+  id             Int      @id @default(autoincrement())
+  complaint_type String   @db.VarChar(100)
+  description    String
+  created_at     DateTime @default(now())
+}
+
+model consult_charges {
+  id              Int      @id @default(autoincrement())
+  doctor          Int
+  standard_charge String   @db.VarChar(200)
+  date            DateTime @db.Date
+  status          String   @db.VarChar(200)
+}
+
+model consultant_register {
+  id          Int     @id @default(autoincrement())
+  patient_id  Int
+  ipd_id      Int
+  date        String? @db.VarChar(100)
+  ins_date    String? @db.VarChar(50)
+  instruction String  @db.VarChar(200)
+  cons_doctor Int
+}
+
+model content_for {
+  id         Int      @id @default(autoincrement())
+  role       String?  @db.VarChar(50)
+  content_id Int?
+  user_id    Int?
+  created_at DateTime @default(now())
+}
+
+model contents {
   id         Int      @id @default(autoincrement())
   title      String?  @db.VarChar(100)
   type       String?  @db.VarChar(50)
-  isPublic   String?  @default("No") @map("is_public") @db.VarChar(10)
-  classId    Int?     @map("class_id")
-  clsSecId   Int      @default(0) @map("cls_sec_id")
+  is_public  String?  @default("No") @db.VarChar(10)
+  class_id   Int?
+  cls_sec_id Int      @default(0)
   file       String?  @db.VarChar(250)
-  createdBy  Int      @map("created_by")
-  note       String?  @db.Text
-  isActive   String?  @default("no") @map("is_active") @db.VarChar(255)
-  createdAt  DateTime @default(now()) @updatedAt @map("created_at")
+  created_by Int
+  note       String?
+  is_active  String?  @default("no") @db.VarChar(255)
+  created_at DateTime @default(now())
   date       DateTime @db.Date
-
-  @@map("contents")
 }
 
-model ContentFor {
-  id        Int      @id @default(autoincrement())
-  role      String?  @db.VarChar(50)
-  contentId Int?     @map("content_id")
-  userId    Int?     @map("user_id")
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("content_for")
+model custom_field_values {
+  id              Int      @id @default(autoincrement())
+  belong_table_id Int?
+  custom_field_id Int?
+  fieldValue      String?  @db.VarChar(200)
+  created_at      DateTime @default(now())
 }
 
-model CustomFields {
-  id              Int       @id @default(autoincrement())
-  name            String?   @db.VarChar(100)
-  belongTo        String?   @map("belong_to") @db.VarChar(100)
-  type            String?   @db.VarChar(100)
-  bsColumn        Int?      @map("bs_column")
-  validation      Int?      @default(0)
-  fieldValues     String?   @map("field_values") @db.Text
-  showTable       String?   @map("show_table") @db.VarChar(100)
-  visibleOnTable  Int       @default(0) @map("visible_on_table")
-  weight          Int?
-  isActive        Int?      @default(0) @map("is_active")
-  createdAt       DateTime  @default(now()) @updatedAt @map("created_at")
-
-  @@map("custom_fields")
+model custom_fields {
+  id               Int      @id @default(autoincrement())
+  name             String?  @db.VarChar(100)
+  belong_to        String?  @db.VarChar(100)
+  type             String?  @db.VarChar(100)
+  bs_column        Int?
+  validation       Int?     @default(0)
+  field_values     String?
+  show_table       String?  @db.VarChar(100)
+  visible_on_table Int      @default(0)
+  weight           Int?
+  is_active        Int?     @default(0)
+  created_at       DateTime @default(now())
 }
 
-model CustomFieldValues {
+model death_report {
   id            Int      @id @default(autoincrement())
-  belongTableId Int?     @map("belong_table_id")
-  customFieldId Int?     @map("custom_field_id")
-  fieldValue    String?  @db.VarChar(200)
-  createdAt     DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("custom_field_values")
+  opdipd_no     String   @db.VarChar(200)
+  patient       String   @db.VarChar(200)
+  gender        String   @db.VarChar(50)
+  image         String   @db.VarChar(200)
+  death_date    DateTime
+  guardian_name String   @db.VarChar(200)
+  contact       String   @db.VarChar(15)
+  address       String   @db.VarChar(200)
+  death_report  String
+  is_active     String   @db.VarChar(200)
+  created_at    DateTime @default(now())
 }
 
-model DeathReport {
-  id           Int      @id @default(autoincrement())
-  opdipdNo     String   @map("opdipd_no") @db.VarChar(200)
-  patient      String   @db.VarChar(200)
-  gender       String   @db.VarChar(50)
-  image        String   @db.VarChar(200)
-  deathDate    DateTime @map("death_date")
-  guardianName String   @map("guardian_name") @db.VarChar(200)
-  contact      String   @db.VarChar(15)
-  address      String   @db.VarChar(200)
-  deathReport  String   @map("death_report") @db.Text
-  isActive     String   @map("is_active") @db.VarChar(200)
-  createdAt    DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("death_report")
+model department {
+  id              Int    @id @default(autoincrement())
+  department_name String @db.VarChar(200)
+  is_active       String @db.VarChar(100)
 }
 
-model Department {
-  id             Int    @id @default(autoincrement())
-  departmentName String @map("department_name") @db.VarChar(200)
-  isActive       String @map("is_active") @db.VarChar(100)
-
-  @@map("department")
-}
-
-model Diagnosis {
+model diagnosis {
   id          Int      @id @default(autoincrement())
-  patientId   Int      @map("patient_id")
-  reportType  String   @map("report_type") @db.VarChar(200)
+  patient_id  Int
+  report_type String   @db.VarChar(200)
   document    String   @db.VarChar(200)
   description String   @db.VarChar(400)
-  reportDate  DateTime @map("report_date") @db.Date
-
-  @@map("diagnosis")
+  report_date DateTime @db.Date
 }
 
-model DispatchReceive {
-  id          Int      @id @default(autoincrement())
-  referenceNo String   @map("reference_no") @db.VarChar(50)
-  toTitle     String   @map("to_title") @db.VarChar(100)
-  address     String   @db.VarChar(500)
-  note        String   @db.VarChar(500)
-  fromTitle   String   @map("from_title") @db.VarChar(200)
-  date        String   @db.VarChar(20)
-  image       String   @db.VarChar(100)
-  createdAt   DateTime @default(now()) @updatedAt @map("created_at")
-  type        String   @db.VarChar(10)
-
-  @@map("dispatch_receive")
+model dispatch_receive {
+  id           Int      @id @default(autoincrement())
+  reference_no String   @db.VarChar(50)
+  to_title     String   @db.VarChar(100)
+  address      String   @db.VarChar(500)
+  note         String   @db.VarChar(500)
+  from_title   String   @db.VarChar(200)
+  date         String   @db.VarChar(20)
+  image        String   @db.VarChar(100)
+  created_at   DateTime @default(now())
+  type         String   @db.VarChar(10)
 }
 
-model EmailConfig {
-  id              Int      @id @default(autoincrement())
-  emailType       String?  @map("email_type") @db.VarChar(100)
-  smtpServer      String?  @map("smtp_server") @db.VarChar(100)
-  smtpPort        String?  @map("smtp_port") @db.VarChar(100)
-  smtpUsername    String?  @map("smtp_username") @db.VarChar(100)
-  smtpPassword    String?  @map("smtp_password") @db.VarChar(100)
-  sslTls          String?  @map("ssl_tls") @db.VarChar(100)
-  isActive        String   @default("no") @map("is_active") @db.VarChar(10)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("email_config")
-}
-
-model Enquiry {
+model email_config {
   id            Int      @id @default(autoincrement())
-  name          String   @db.VarChar(100)
-  contact       String   @db.VarChar(20)
-  address       String   @db.Text
-  reference     String   @db.VarChar(20)
-  date          DateTime @db.Date
-  description   String   @db.VarChar(500)
-  followUpDate  DateTime @map("follow_up_date") @db.Date
-  note          String   @db.Text
-  source        String   @db.VarChar(50)
-  email         String?  @db.VarChar(50)
-  assigned      String   @db.VarChar(100)
-  class         Int
-  noOfChild     String?  @map("no_of_child") @db.VarChar(11)
-  status        String   @db.VarChar(100)
-
-  @@map("enquiry")
+  email_type    String?  @db.VarChar(100)
+  smtp_server   String?  @db.VarChar(100)
+  smtp_port     String?  @db.VarChar(100)
+  smtp_username String?  @db.VarChar(100)
+  smtp_password String?  @db.VarChar(100)
+  ssl_tls       String?  @db.VarChar(100)
+  is_active     String   @default("no") @db.VarChar(10)
+  created_at    DateTime @default(now())
 }
 
-model EnquiryType {
-  id          Int    @id @default(autoincrement())
-  enquiryType String @map("enquiry_type") @db.VarChar(100)
-  description String @db.Text
-
-  @@map("enquiry_type")
+model enquiry {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(100)
+  contact        String   @db.VarChar(20)
+  address        String
+  reference      String   @db.VarChar(20)
+  date           DateTime @db.Date
+  description    String   @db.VarChar(500)
+  follow_up_date DateTime @db.Date
+  note           String
+  source         String   @db.VarChar(50)
+  email          String?  @db.VarChar(50)
+  assigned       String   @db.VarChar(100)
+  class          Int
+  no_of_child    String?  @db.VarChar(11)
+  status         String   @db.VarChar(100)
 }
 
-model Events {
-  id               Int      @id @default(autoincrement())
-  eventTitle       String   @map("event_title") @db.VarChar(200)
-  eventDescription String   @map("event_description") @db.VarChar(300)
-  startDate        DateTime @map("start_date")
-  endDate          DateTime @map("end_date")
-  eventType        String   @map("event_type") @db.VarChar(100)
-  eventColor       String   @map("event_color") @db.VarChar(200)
-  eventFor         String   @map("event_for") @db.VarChar(100)
-  roleId           Int      @map("role_id")
-  isActive         String   @map("is_active") @db.VarChar(100)
-
-  @@map("events")
+model enquiry_type {
+  id           Int    @id @default(autoincrement())
+  enquiry_type String @db.VarChar(100)
+  description  String
 }
 
-model Expenses {
-  id         Int       @id @default(autoincrement())
-  expHeadId  Int?      @map("exp_head_id")
-  name       String?   @db.VarChar(50)
-  invoiceNo  String    @map("invoice_no") @db.VarChar(200)
-  date       DateTime? @db.Date
-  amount     Decimal?  @db.Decimal(15, 2)
-  documents  String?   @db.VarChar(255)
-  note       String?   @db.Text
-  isActive   String?   @default("yes") @map("is_active") @db.VarChar(255)
-  isDeleted  String?   @default("no") @map("is_deleted") @db.VarChar(255)
-  createdAt  DateTime  @default(now()) @updatedAt @map("created_at")
-
-  @@map("expenses")
-}
-
-model ExpenseHead {
-  id          Int      @id @default(autoincrement())
-  expCategory String?  @map("exp_category") @db.VarChar(50)
-  description String?  @db.Text
-  isActive    String?  @default("yes") @map("is_active") @db.VarChar(255)
-  isDeleted   String?  @default("no") @map("is_deleted") @db.VarChar(255)
-  createdAt   DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("expense_head")
-}
-
-model Floor {
-  id          Int    @id @default(autoincrement())
-  name        String @db.VarChar(100)
-  description String @db.Text
-
-  @@map("floor")
-}
-
-model FollowUp {
-  id         Int      @id @default(autoincrement())
-  enquiryId  Int      @map("enquiry_id")
-  date       DateTime @db.Date
-  nextDate   DateTime @map("next_date") @db.Date
-  response   String   @db.Text
-  note       String   @db.Text
-  followupBy String   @map("followup_by") @db.VarChar(200)
-
-  @@map("follow_up")
-}
-model FrontCmsMediaGallery {
-  id        Int      @id @default(autoincrement())
-  image     String?  @db.VarChar(300)
-  thumbPath String?  @map("thumb_path") @db.VarChar(300)
-  dirPath   String?  @map("dir_path") @db.VarChar(300)
-  imgName   String?  @map("img_name") @db.VarChar(300)
-  thumbName String?  @map("thumb_name") @db.VarChar(300)
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-  fileType  String   @map("file_type") @db.VarChar(100)
-  fileSize  String   @map("file_size") @db.VarChar(100)
-  vidUrl    String   @map("vid_url") @db.Text
-  vidTitle  String   @map("vid_title") @db.VarChar(250)
-
-  @@map("front_cms_media_gallery")
-}
-
-model FrontCmsMenus {
-  id            Int      @id @default(autoincrement())
-  menu          String?  @db.VarChar(100)
-  slug          String?  @db.VarChar(200)
-  description   String?  @db.Text
-  openNewTab    Int      @default(0) @map("open_new_tab")
-  extUrl        String   @map("ext_url") @db.Text
-  extUrlLink    String   @map("ext_url_link") @db.Text
-  publish       Int      @default(0)
-  contentType   String   @default("manual") @map("content_type") @db.VarChar(10)
-  isActive      String?  @default("no") @map("is_active") @db.VarChar(10)
-  createdAt     DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_menus")
-}
-
-model FrontCmsMenuItems {
-  id          Int      @id @default(autoincrement())
-  menuId      Int      @map("menu_id")
-  menu        String?  @db.VarChar(100)
-  pageId      Int      @map("page_id")
-  parentId    Int      @map("parent_id")
-  extUrl      String?  @map("ext_url") @db.Text
-  openNewTab  Int?     @default(0) @map("open_new_tab")
-  extUrlLink  String?  @map("ext_url_link") @db.Text
-  slug        String?  @db.VarChar(200)
-  weight      Int?
-  publish     Int      @default(0)
-  description String?  @db.Text
-  isActive    String?  @default("no") @map("is_active") @db.VarChar(10)
-  createdAt   DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_menu_items")
-}
-
-model FrontCmsPages {
-  id              Int      @id @default(autoincrement())
-  pageType        String   @default("manual") @map("page_type") @db.VarChar(10)
-  isHomepage      Int?     @default(0) @map("is_homepage")
-  title           String?  @db.VarChar(250)
-  url             String?  @db.VarChar(250)
-  type            String?  @db.VarChar(50)
-  slug            String?  @db.VarChar(200)
-  metaTitle       String?  @map("meta_title") @db.Text
-  metaDescription String?  @map("meta_description") @db.Text
-  metaKeyword     String?  @map("meta_keyword") @db.Text
-  featureImage    String   @map("feature_image") @db.VarChar(200)
-  description     String?  @db.Text
-  publishDate     DateTime @map("publish_date") @db.Date
-  publish         Int?     @default(0)
-  sidebar         Int?     @default(0)
-  isActive        String?  @default("no") @map("is_active") @db.VarChar(10)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_pages")
-}
-
-model FrontCmsPageContents {
-  id          Int      @id @default(autoincrement())
-  pageId      Int?     @map("page_id")
-  contentType String?  @map("content_type") @db.VarChar(50)
-  createdAt   DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_page_contents")
-}
-
-model FrontCmsPrograms {
-  id              Int      @id @default(autoincrement())
-  type            String?  @db.VarChar(50)
-  slug            String?  @db.VarChar(255)
-  url             String?  @db.Text
-  title           String?  @db.VarChar(200)
-  date            DateTime? @db.Date
-  eventStart      DateTime? @map("event_start") @db.Date
-  eventEnd        DateTime? @map("event_end") @db.Date
-  eventVenue      String?  @map("event_venue") @db.Text
-  description     String?  @db.Text
-  isActive        String?  @default("no") @map("is_active") @db.VarChar(10)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-  metaTitle       String   @map("meta_title") @db.Text
-  metaDescription String   @map("meta_description") @db.Text
-  metaKeyword     String   @map("meta_keyword") @db.Text
-  featureImage    String   @map("feature_image") @db.Text
-  publishDate     DateTime @map("publish_date") @db.Date
-  publish         String?  @default("0") @db.VarChar(10)
-  sidebar         Int?     @default(0)
-
-  @@map("front_cms_programs")
-}
-
-model FrontCmsProgramPhotos {
-  id              Int      @id @default(autoincrement())
-  programId       Int?     @map("program_id")
-  mediaGalleryId  Int      @map("media_gallery_id")
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_program_photos")
-}
-
-model FrontCmsSettings {
-  id              Int      @id @default(autoincrement())
-  theme           String?  @db.VarChar(50)
-  isActiveRtl     Int?     @default(0) @map("is_active_rtl")
-  isActiveFrontCms Int?    @default(0) @map("is_active_front_cms")
-  isActiveSidebar Int?     @default(0) @map("is_active_sidebar")
-  logo            String?  @db.VarChar(200)
-  contactUsEmail  String?  @map("contact_us_email") @db.VarChar(100)
-  complainFormEmail String? @map("complain_form_email") @db.VarChar(100)
-  sidebarOptions  String   @map("sidebar_options") @db.Text
-  fbUrl           String   @map("fb_url") @db.VarChar(200)
-  twitterUrl      String   @map("twitter_url") @db.VarChar(200)
-  youtubeUrl      String   @map("youtube_url") @db.VarChar(200)
-  googlePlus      String   @map("google_plus") @db.VarChar(200)
-  instagramUrl    String   @map("instagram_url") @db.VarChar(200)
-  pinterestUrl    String   @map("pinterest_url") @db.VarChar(200)
-  linkedinUrl     String   @map("linkedin_url") @db.VarChar(200)
-  googleAnalytics String?  @map("google_analytics") @db.Text
-  footerText      String?  @map("footer_text") @db.VarChar(500)
-  favIcon         String?  @map("fav_icon") @db.VarChar(250)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("front_cms_settings")
-}
-
-model GeneralCalls {
-  id            Int      @id @default(autoincrement())
-  name          String   @db.VarChar(100)
-  contact       String   @db.VarChar(12)
-  date          DateTime @db.Date
-  description   String   @db.VarChar(500)
-  followUpDate  DateTime @map("follow_up_date") @db.Date
-  callDureation String   @map("call_dureation") @db.VarChar(50)
-  note          String   @db.Text
-  callType      String   @map("call_type") @db.VarChar(20)
-
-  @@map("general_calls")
-}
-
-model Gyna {
+model events {
   id                Int      @id @default(autoincrement())
-  billNo            String   @map("bill_no") @db.VarChar(200)
-  patientId         Int      @map("patient_id")
-  customerType      String?  @map("customer_type") @db.VarChar(50)
-  chargeId          String?  @map("charge_id") @db.VarChar(11)
-  operationName     String?  @map("operation_name") @db.VarChar(100)
-  date              DateTime? @db.Date
-  operationType     String?  @map("operation_type") @db.VarChar(100)
-  consultantDoctor  String?  @map("consultant_doctor") @db.VarChar(100)
-  assConsultant1    String?  @map("ass_consultant_1") @db.VarChar(50)
-  assConsultant2    String?  @map("ass_consultant_2") @db.VarChar(50)
-  anesthetist       String?  @db.VarChar(50)
-  anaethesiaType    String?  @map("anaethesia_type") @db.VarChar(50)
-  otTechnician      String?  @map("ot_technician") @db.VarChar(100)
-  otAssistant       String?  @map("ot_assistant") @db.VarChar(100)
-  result            String?  @db.VarChar(50)
-  remark            String?  @db.VarChar(255)
-  height            String   @db.VarChar(200)
-  weight            String   @db.VarChar(200)
-  bp                String   @db.VarChar(200)
-  symptoms          String   @db.VarChar(200)
-  applyCharge       Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  generatedBy       Int      @map("generated_by")
-
-  @@map("gyna")
+  event_title       String   @db.VarChar(200)
+  event_description String   @db.VarChar(300)
+  start_date        DateTime
+  end_date          DateTime
+  event_type        String   @db.VarChar(100)
+  event_color       String   @db.VarChar(200)
+  event_for         String   @db.VarChar(100)
+  role_id           Int
+  is_active         String   @db.VarChar(100)
 }
 
-model GynaConsultantRegister {
-  id          Int      @id @default(autoincrement())
-  patientId   Int      @map("patient_id")
-  date        String   @db.VarChar(50)
-  insDate     DateTime @map("ins_date") @db.Date
-  insTime     DateTime @map("ins_time") @db.Time(0)
-  instruction String   @db.VarChar(200)
-  consDoctor  Int      @map("cons_doctor")
-
-  @@map("gyna_consultant_register")
+model expense_head {
+  id           Int      @id @default(autoincrement())
+  exp_category String?  @db.VarChar(50)
+  description  String?
+  is_active    String?  @default("yes") @db.VarChar(255)
+  is_deleted   String?  @default("no") @db.VarChar(255)
+  created_at   DateTime @default(now())
 }
 
-model Income {
+model expenses {
   id          Int       @id @default(autoincrement())
-  incHeadId   String?   @map("inc_head_id") @db.VarChar(11)
+  exp_head_id Int?
   name        String?   @db.VarChar(50)
-  invoiceNo   String    @map("invoice_no") @db.VarChar(200)
+  invoice_no  String    @db.VarChar(200)
   date        DateTime? @db.Date
   amount      Decimal?  @db.Decimal(15, 2)
-  note        String?   @db.Text
-  isActive    String?   @default("yes") @map("is_active") @db.VarChar(255)
-  isDeleted   String?   @default("no") @map("is_deleted") @db.VarChar(255)
-  createdAt   DateTime  @default(now()) @updatedAt @map("created_at")
   documents   String?   @db.VarChar(255)
-
-  @@map("income")
+  note        String?
+  is_active   String?   @default("yes") @db.VarChar(255)
+  is_deleted  String?   @default("no") @db.VarChar(255)
+  created_at  DateTime  @default(now())
 }
 
-model IncomeHead {
-  id              Int      @id @default(autoincrement())
-  incomeCategory  String?  @map("income_category") @db.VarChar(255)
-  description     String?  @db.VarChar(255)
-  isActive        String   @default("yes") @map("is_active") @db.VarChar(255)
-  isDeleted       String   @default("no") @map("is_deleted") @db.VarChar(255)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("income_head")
+model floor {
+  id          Int    @id @default(autoincrement())
+  name        String @db.VarChar(100)
+  description String
 }
 
-model IpdBilling {
+model follow_up {
+  id          Int      @id @default(autoincrement())
+  enquiry_id  Int
+  date        DateTime @db.Date
+  next_date   DateTime @db.Date
+  response    String
+  note        String
+  followup_by String   @db.VarChar(200)
+}
+
+model front_cms_media_gallery {
+  id         Int      @id @default(autoincrement())
+  image      String?  @db.VarChar(300)
+  thumb_path String?  @db.VarChar(300)
+  dir_path   String?  @db.VarChar(300)
+  img_name   String?  @db.VarChar(300)
+  thumb_name String?  @db.VarChar(300)
+  created_at DateTime @default(now())
+  file_type  String   @db.VarChar(100)
+  file_size  String   @db.VarChar(100)
+  vid_url    String
+  vid_title  String   @db.VarChar(250)
+}
+
+model front_cms_menu_items {
   id           Int      @id @default(autoincrement())
-  patientId    Int      @map("patient_id")
-  ipdId        Int      @map("ipd_id")
+  menu_id      Int
+  menu         String?  @db.VarChar(100)
+  page_id      Int
+  parent_id    Int
+  ext_url      String?
+  open_new_tab Int?     @default(0)
+  ext_url_link String?
+  slug         String?  @db.VarChar(200)
+  weight       Int?
+  publish      Int      @default(0)
+  description  String?
+  is_active    String?  @default("no") @db.VarChar(10)
+  created_at   DateTime @default(now())
+}
+
+model front_cms_menus {
+  id           Int      @id @default(autoincrement())
+  menu         String?  @db.VarChar(100)
+  slug         String?  @db.VarChar(200)
+  description  String?
+  open_new_tab Int      @default(0)
+  ext_url      String
+  ext_url_link String
+  publish      Int      @default(0)
+  content_type String   @default("manual") @db.VarChar(10)
+  is_active    String?  @default("no") @db.VarChar(10)
+  created_at   DateTime @default(now())
+}
+
+model front_cms_page_contents {
+  id           Int      @id @default(autoincrement())
+  page_id      Int?
+  content_type String?  @db.VarChar(50)
+  created_at   DateTime @default(now())
+}
+
+model front_cms_pages {
+  id               Int      @id @default(autoincrement())
+  page_type        String   @default("manual") @db.VarChar(10)
+  is_homepage      Int?     @default(0)
+  title            String?  @db.VarChar(250)
+  url              String?  @db.VarChar(250)
+  type             String?  @db.VarChar(50)
+  slug             String?  @db.VarChar(200)
+  meta_title       String?
+  meta_description String?
+  meta_keyword     String?
+  feature_image    String   @db.VarChar(200)
+  description      String?
+  publish_date     DateTime @db.Date
+  publish          Int?     @default(0)
+  sidebar          Int?     @default(0)
+  is_active        String?  @default("no") @db.VarChar(10)
+  created_at       DateTime @default(now())
+}
+
+model front_cms_program_photos {
+  id               Int      @id @default(autoincrement())
+  program_id       Int?
+  media_gallery_id Int
+  created_at       DateTime @default(now())
+}
+
+model front_cms_programs {
+  id               Int       @id @default(autoincrement())
+  type             String?   @db.VarChar(50)
+  slug             String?   @db.VarChar(255)
+  url              String?
+  title            String?   @db.VarChar(200)
+  date             DateTime? @db.Date
+  event_start      DateTime? @db.Date
+  event_end        DateTime? @db.Date
+  event_venue      String?
+  description      String?
+  is_active        String?   @default("no") @db.VarChar(10)
+  created_at       DateTime  @default(now())
+  meta_title       String
+  meta_description String
+  meta_keyword     String
+  feature_image    String
+  publish_date     DateTime  @db.Date
+  publish          String?   @default("0") @db.VarChar(10)
+  sidebar          Int?      @default(0)
+}
+
+model front_cms_settings {
+  id                  Int      @id @default(autoincrement())
+  theme               String?  @db.VarChar(50)
+  is_active_rtl       Int?     @default(0)
+  is_active_front_cms Int?     @default(0)
+  is_active_sidebar   Int?     @default(0)
+  logo                String?  @db.VarChar(200)
+  contact_us_email    String?  @db.VarChar(100)
+  complain_form_email String?  @db.VarChar(100)
+  sidebar_options     String
+  fb_url              String   @db.VarChar(200)
+  twitter_url         String   @db.VarChar(200)
+  youtube_url         String   @db.VarChar(200)
+  google_plus         String   @db.VarChar(200)
+  instagram_url       String   @db.VarChar(200)
+  pinterest_url       String   @db.VarChar(200)
+  linkedin_url        String   @db.VarChar(200)
+  google_analytics    String?
+  footer_text         String?  @db.VarChar(500)
+  fav_icon            String?  @db.VarChar(250)
+  created_at          DateTime @default(now())
+}
+
+model general_calls {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(100)
+  contact        String   @db.VarChar(12)
+  date           DateTime @db.Date
+  description    String   @db.VarChar(500)
+  follow_up_date DateTime @db.Date
+  call_dureation String   @db.VarChar(50)
+  note           String
+  call_type      String   @db.VarChar(20)
+}
+
+model gyna {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  patient_id        Int
+  customer_type     String?   @db.VarChar(50)
+  charge_id         String?   @db.VarChar(11)
+  operation_name    String?   @db.VarChar(100)
+  date              DateTime? @db.Date
+  operation_type    String?   @db.VarChar(100)
+  consultant_doctor String?   @db.VarChar(100)
+  ass_consultant_1  String?   @db.VarChar(50)
+  ass_consultant_2  String?   @db.VarChar(50)
+  anesthetist       String?   @db.VarChar(50)
+  anaethesia_type   String?   @db.VarChar(50)
+  ot_technician     String?   @db.VarChar(100)
+  ot_assistant      String?   @db.VarChar(100)
+  result            String?   @db.VarChar(50)
+  remark            String?   @db.VarChar(255)
+  height            String    @db.VarChar(200)
+  weight            String    @db.VarChar(200)
+  bp                String    @db.VarChar(200)
+  symptoms          String    @db.VarChar(200)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
+}
+
+model gyna_consultant_register {
+  id          Int      @id @default(autoincrement())
+  patient_id  Int
+  date        String   @db.VarChar(50)
+  ins_date    DateTime @db.Date
+  ins_time    DateTime @db.Time(0)
+  instruction String   @db.VarChar(200)
+  cons_doctor Int
+}
+
+model income {
+  id          Int       @id @default(autoincrement())
+  inc_head_id String?   @db.VarChar(11)
+  name        String?   @db.VarChar(50)
+  invoice_no  String    @db.VarChar(200)
+  date        DateTime? @db.Date
+  amount      Decimal?  @db.Decimal(15, 2)
+  note        String?
+  is_active   String?   @default("yes") @db.VarChar(255)
+  is_deleted  String?   @default("no") @db.VarChar(255)
+  created_at  DateTime  @default(now())
+  documents   String?   @db.VarChar(255)
+}
+
+model income_head {
+  id              Int      @id @default(autoincrement())
+  income_category String?  @db.VarChar(255)
+  description     String?  @db.VarChar(255)
+  is_active       String   @default("yes") @db.VarChar(255)
+  is_deleted      String   @default("no") @db.VarChar(255)
+  created_at      DateTime @default(now())
+}
+
+model ipd_billing {
+  id           Int      @id @default(autoincrement())
+  patient_id   Int
+  ipd_id       Int
   discount     Int
-  otherCharge  String   @map("other_charge") @db.VarChar(200)
+  other_charge String   @db.VarChar(200)
   date         DateTime @db.Date
   tax          Decimal  @db.Decimal(15, 2)
-  grossTotal   Decimal  @map("gross_total") @db.Decimal(15, 2)
-  netAmount    Decimal  @map("net_amount") @db.Decimal(15, 2)
-  totalAmount  Decimal  @map("total_amount") @db.Decimal(15, 2)
-  generatedBy  Int      @map("generated_by")
+  gross_total  Decimal  @db.Decimal(15, 2)
+  net_amount   Decimal  @db.Decimal(15, 2)
+  total_amount Decimal  @db.Decimal(15, 2)
+  generated_by Int
   status       String   @db.VarChar(100)
-
-  @@map("ipd_billing")
 }
 
-model IpdDetails {
-  id              Int       @id @default(autoincrement())
-  patientId       Int       @map("patient_id")
-  height          String?   @db.VarChar(5)
-  weight          String?   @db.VarChar(5)
-  bp              String?   @db.VarChar(20)
-  ipdNo           String    @map("ipd_no") @db.VarChar(200)
-  room            String    @db.VarChar(100)
-  bed             String    @db.VarChar(100)
-  bedGroupId      String?   @map("bed_group_id") @db.VarChar(10)
-  caseType        String    @map("case_type") @db.VarChar(100)
-  casualty        String    @db.VarChar(100)
-  symptoms        String    @db.VarChar(200)
-  knownAllergies  String    @map("known_allergies") @db.VarChar(200)
-  note            String    @db.Text
-  refference      String    @db.VarChar(200)
-  consDoctor      Int       @map("cons_doctor")
-  amount          String    @db.VarChar(100)
-  creditLimit     String    @map("credit_limit") @db.VarChar(100)
-  tax             String    @db.VarChar(100)
-  paymentMode     String    @map("payment_mode") @db.VarChar(100)
+model ipd_details {
+  id              Int      @id @default(autoincrement())
+  patient_id      Int
+  height          String?  @db.VarChar(5)
+  weight          String?  @db.VarChar(5)
+  bp              String?  @db.VarChar(20)
+  ipd_no          String   @db.VarChar(200)
+  room            String   @db.VarChar(100)
+  bed             String   @db.VarChar(100)
+  bed_group_id    String?  @db.VarChar(10)
+  case_type       String   @db.VarChar(100)
+  casualty        String   @db.VarChar(100)
+  symptoms        String   @db.VarChar(200)
+  known_allergies String   @db.VarChar(200)
+  note            String
+  refference      String   @db.VarChar(200)
+  cons_doctor     Int
+  amount          String   @db.VarChar(100)
+  credit_limit    String   @db.VarChar(100)
+  tax             String   @db.VarChar(100)
+  payment_mode    String   @db.VarChar(100)
   date            DateTime
-  discharged      String    @db.VarChar(200)
-  dischargedDate  DateTime  @map("discharged_date") @db.Date
-
-  @@map("ipd_details")
+  discharged      String   @db.VarChar(200)
+  discharged_date DateTime @db.Date
 }
 
-model IpdPrescriptionBasic {
+model ipd_prescription_basic {
   id          Int      @id @default(autoincrement())
-  ipdId       Int      @map("ipd_id")
-  headerNote  String   @map("header_note") @db.VarChar(100)
-  footerNote  String   @map("footer_note") @db.VarChar(100)
+  ipd_id      Int
+  header_note String   @db.VarChar(100)
+  footer_note String   @db.VarChar(100)
   date        DateTime @db.Date
-
-  @@map("ipd_prescription_basic")
 }
 
-model IpdPrescriptionDetails {
-  id                 Int    @id @default(autoincrement())
-  basicId            Int    @map("basic_id")
-  ipdId              Int    @map("ipd_id")
-  medicineCategoryId Int    @map("medicine_category_id")
-  medicine           String @db.VarChar(200)
-  dosage             String @db.VarChar(200)
-  instruction        String @db.VarChar(200)
-
-  @@map("ipd_prescription_details")
-}
-
-model Item {
-  id             Int       @id @default(autoincrement())
-  itemCategoryId Int?      @map("item_category_id")
-  name           String    @db.VarChar(255)
-  unit           String    @db.VarChar(200)
-  itemPhoto      String?   @map("item_photo") @db.VarChar(225)
-  description    String    @db.Text
-  createdAt      DateTime  @default(now()) @updatedAt @map("created_at")
-  itemStoreId    Int?      @map("item_store_id")
-  itemSupplierId Int?      @map("item_supplier_id")
-  quantity       Int
-  date           DateTime  @db.Date
-
-  @@map("item")
-}
-
-model ItemCategory {
-  id           Int      @id @default(autoincrement())
-  itemCategory String   @map("item_category") @db.VarChar(255)
-  isActive     String   @default("yes") @map("is_active") @db.VarChar(255)
-  description  String   @db.VarChar(255)
-  createdAt    DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("item_category")
-}
-
-model ItemIssue {
-  id             Int       @id @default(autoincrement())
-  issueType      String?   @map("issue_type") @db.VarChar(15)
-  issueTo        String?   @map("issue_to") @db.VarChar(100)
-  issueBy        String?   @map("issue_by") @db.VarChar(100)
-  issueDate      DateTime? @map("issue_date") @db.Date
-  returnDate     DateTime? @map("return_date") @db.Date
-  itemCategoryId Int?      @map("item_category_id")
-  itemId         Int?      @map("item_id")
-  quantity       Int
-  note           String    @db.Text
-  isReturned     Int       @default(1) @map("is_returned")
-  createdAt      DateTime  @default(now()) @updatedAt @map("created_at")
-  isActive       String?   @default("no") @map("is_active") @db.VarChar(10)
-
-  @@map("item_issue")
-}
-
-model ItemStock {
-  id            Int      @id @default(autoincrement())
-  itemId        Int?     @map("item_id")
-  supplierId    Int?     @map("supplier_id")
-  symbol        String   @default("+") @db.VarChar(10)
-  storeId       Int?     @map("store_id")
-  quantity      Int?
-  purchasePrice String   @map("purchase_price") @db.VarChar(200)
-  date          DateTime @db.Date
-  attachment    String?  @db.VarChar(250)
-  description   String   @db.Text
-  isActive      String?  @default("yes") @map("is_active") @db.VarChar(10)
-  createdAt     DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("item_stock")
-}
-
-model ItemStore {
-  id          Int    @id @default(autoincrement())
-  itemStore   String @map("item_store") @db.VarChar(255)
-  code        String @db.VarChar(255)
-  description String @db.Text
-
-  @@map("item_store")
-}
-
-model ItemSupplier {
+model ipd_prescription_details {
   id                   Int    @id @default(autoincrement())
-  itemSupplier         String @map("item_supplier") @db.VarChar(255)
+  basic_id             Int
+  ipd_id               Int
+  medicine_category_id Int
+  medicine             String @db.VarChar(200)
+  dosage               String @db.VarChar(200)
+  instruction          String @db.VarChar(200)
+}
+
+model item {
+  id               Int      @id @default(autoincrement())
+  item_category_id Int?
+  name             String   @db.VarChar(255)
+  unit             String   @db.VarChar(200)
+  item_photo       String?  @db.VarChar(225)
+  description      String
+  created_at       DateTime @default(now())
+  item_store_id    Int?
+  item_supplier_id Int?
+  quantity         Int
+  date             DateTime @db.Date
+}
+
+model item_category {
+  id            Int      @id @default(autoincrement())
+  item_category String   @db.VarChar(255)
+  is_active     String   @default("yes") @db.VarChar(255)
+  description   String   @db.VarChar(255)
+  created_at    DateTime @default(now())
+}
+
+model item_issue {
+  id               Int       @id @default(autoincrement())
+  issue_type       String?   @db.VarChar(15)
+  issue_to         String?   @db.VarChar(100)
+  issue_by         String?   @db.VarChar(100)
+  issue_date       DateTime? @db.Date
+  return_date      DateTime? @db.Date
+  item_category_id Int?
+  item_id          Int?
+  quantity         Int
+  note             String
+  is_returned      Int       @default(1)
+  created_at       DateTime  @default(now())
+  is_active        String?   @default("no") @db.VarChar(10)
+}
+
+model item_stock {
+  id             Int      @id @default(autoincrement())
+  item_id        Int?
+  supplier_id    Int?
+  symbol         String   @default("+") @db.VarChar(10)
+  store_id       Int?
+  quantity       Int?
+  purchase_price String   @db.VarChar(200)
+  date           DateTime @db.Date
+  attachment     String?  @db.VarChar(250)
+  description    String
+  is_active      String?  @default("yes") @db.VarChar(10)
+  created_at     DateTime @default(now())
+}
+
+model item_store {
+  id          Int    @id @default(autoincrement())
+  item_store  String @db.VarChar(255)
+  code        String @db.VarChar(255)
+  description String
+}
+
+model item_supplier {
+  id                   Int    @id @default(autoincrement())
+  item_supplier        String @db.VarChar(255)
   phone                String @db.VarChar(255)
   email                String @db.VarChar(255)
   address              String @db.VarChar(255)
-  contactPersonName    String @map("contact_person_name") @db.VarChar(255)
-  contactPersonPhone   String @map("contact_person_phone") @db.VarChar(255)
-  contactPersonEmail   String @map("contact_person_email") @db.VarChar(255)
-  description          String @db.Text
-
-  @@map("item_supplier")
+  contact_person_name  String @db.VarChar(255)
+  contact_person_phone String @db.VarChar(255)
+  contact_person_email String @db.VarChar(255)
+  description          String
 }
 
-model Lab {
-  id      Int     @id @default(autoincrement())
-  labName String? @map("lab_name") @db.VarChar(100)
-
-  @@map("lab")
+model lab {
+  id       Int     @id @default(autoincrement())
+  lab_name String? @db.VarChar(100)
 }
 
-model Languages {
-  id        Int      @id @default(autoincrement())
-  language  String?  @db.VarChar(50)
-  shortCode String   @map("short_code") @db.VarChar(100)
-  isDeleted String   @default("yes") @map("is_deleted") @db.VarChar(10)
-  isActive  String?  @default("no") @map("is_active") @db.VarChar(255)
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("languages")
+model languages {
+  id         Int      @id @default(autoincrement())
+  language   String?  @db.VarChar(50)
+  short_code String   @db.VarChar(100)
+  is_deleted String   @default("yes") @db.VarChar(10)
+  is_active  String?  @default("no") @db.VarChar(255)
+  created_at DateTime @default(now())
 }
 
-model LeaveTypes {
-  id       Int    @id @default(autoincrement())
-  type     String @unique @db.VarChar(200)
-  isActive String @map("is_active") @db.VarChar(50)
-
-  @@map("leave_types")
+model leave_types {
+  id        Int    @id @default(autoincrement())
+  type      String @unique @db.VarChar(200)
+  is_active String @db.VarChar(50)
 }
 
-model MedicineBadStock {
-  id          Int      @id @default(autoincrement())
-  pharmacyId  Int      @map("pharmacy_id")
-  outwardDate DateTime @map("outward_date") @db.Date
-  expiryDate  String   @map("expiry_date") @db.VarChar(200)
-  batchNo     String   @map("batch_no") @db.VarChar(200)
-  quantity    String   @db.VarChar(200)
-  note        String   @db.VarChar(200)
-
-  @@map("medicine_bad_stock")
+model medicine_bad_stock {
+  id           Int      @id @default(autoincrement())
+  pharmacy_id  Int
+  outward_date DateTime @db.Date
+  expiry_date  String   @db.VarChar(200)
+  batch_no     String   @db.VarChar(200)
+  quantity     String   @db.VarChar(200)
+  note         String   @db.VarChar(200)
 }
 
-model MedicineBatchDetails {
+model medicine_batch_details {
+  id                     Int      @id @default(autoincrement())
+  supplier_bill_basic_id String   @db.VarChar(100)
+  medicine_category_id   String   @db.VarChar(200)
+  pharmacy_id            Int
+  inward_date            DateTime
+  expiry_date            String?  @db.VarChar(100)
+  expiry_date_format     DateTime @db.Date
+  batch_no               String   @db.VarChar(100)
+  packing_qty            String   @db.VarChar(100)
+  purchase_rate_packing  String   @db.VarChar(100)
+  quantity               String   @db.VarChar(200)
+  mrp                    String?  @db.VarChar(11)
+  purchase_price         String   @db.VarChar(200)
+  sale_rate              String?  @db.VarChar(11)
+  batch_amount           Decimal  @db.Decimal(10, 2)
+  amount                 String?  @db.VarChar(100)
+  available_quantity     String?  @db.VarChar(50)
+  created_at             DateTime @default(now())
+}
+
+model medicine_category {
+  id                Int    @id @default(autoincrement())
+  medicine_category String @db.VarChar(50)
+}
+
+model medicine_dosage {
+  id                   Int    @id @default(autoincrement())
+  medicine_category_id Int
+  dosage_form          String @db.VarChar(100)
+  dosage               String @db.VarChar(100)
+}
+
+model messages {
+  id            Int      @id @default(autoincrement())
+  title         String?  @db.VarChar(200)
+  message       String?
+  send_mail     String?  @default("0") @db.VarChar(10)
+  send_sms      String?  @default("0") @db.VarChar(10)
+  is_group      String?  @default("0") @db.VarChar(10)
+  is_individual String?  @default("0") @db.VarChar(10)
+  is_class      Int      @default(0)
+  group_list    String?
+  user_list     String?
+  created_at    DateTime @default(now())
+}
+
+model notification_roles {
   id                   Int      @id @default(autoincrement())
-  supplierBillBasicId  String   @map("supplier_bill_basic_id") @db.VarChar(100)
-  medicineCategoryId   String   @map("medicine_category_id") @db.VarChar(200)
-  pharmacyId           Int      @map("pharmacy_id")
-  inwardDate           DateTime @map("inward_date")
-  expiryDate           String?  @map("expiry_date") @db.VarChar(100)
-  expiryDateFormat     DateTime @map("expiry_date_format") @db.Date
-  batchNo              String   @map("batch_no") @db.VarChar(100)
-  packingQty           String   @map("packing_qty") @db.VarChar(100)
-  purchaseRatePacking  String   @map("purchase_rate_packing") @db.VarChar(100)
-  quantity             String   @db.VarChar(200)
-  mrp                  String?  @db.VarChar(11)
-  purchasePrice        String   @map("purchase_price") @db.VarChar(200)
-  saleRate             String?  @map("sale_rate") @db.VarChar(11)
-  batchAmount          Decimal  @map("batch_amount") @db.Decimal(10, 2)
-  amount               String?  @db.VarChar(100)
-  availableQuantity    String?  @map("available_quantity") @db.VarChar(50)
-  createdAt            DateTime @default(now()) @map("created_at")
-
-  @@map("medicine_batch_details")
+  send_notification_id Int?
+  role_id              Int?
+  is_active            Int?     @default(0)
+  created_at           DateTime @default(now())
 }
 
-model MedicineCategory {
-  id               Int    @id @default(autoincrement())
-  medicineCategory String @map("medicine_category") @db.VarChar(50)
-
-  @@map("medicine_category")
+model notification_setting {
+  id         Int      @id @default(autoincrement())
+  type       String?  @db.VarChar(100)
+  is_mail    String?  @default("0") @db.VarChar(10)
+  is_sms     String?  @default("0") @db.VarChar(10)
+  created_at DateTime @default(now())
 }
 
-model MedicineDosage {
-  id                 Int    @id @default(autoincrement())
-  medicineCategoryId Int    @map("medicine_category_id")
-  dosageForm         String @map("dosage_form") @db.VarChar(100)
-  dosage             String @db.VarChar(100)
-
-  @@map("medicine_dosage")
-}
-
-model Messages {
+model opd_billing {
   id           Int      @id @default(autoincrement())
-  title        String?  @db.VarChar(200)
-  message      String?  @db.Text
-  sendMail     String?  @default("0") @map("send_mail") @db.VarChar(10)
-  sendSms      String?  @default("0") @map("send_sms") @db.VarChar(10)
-  isGroup      String?  @default("0") @map("is_group") @db.VarChar(10)
-  isIndividual String?  @default("0") @map("is_individual") @db.VarChar(10)
-  isClass      Int      @default(0) @map("is_class")
-  groupList    String?  @map("group_list") @db.Text
-  userList     String?  @map("user_list") @db.Text
-  createdAt    DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("messages")
-}
-model NotificationRoles {
-  id                 Int      @id @default(autoincrement())
-  sendNotificationId Int?     @map("send_notification_id")
-  roleId             Int?     @map("role_id")
-  isActive           Int?     @default(0) @map("is_active")
-  createdAt          DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("notification_roles")
-}
-
-model NotificationSetting {
-  id        Int      @id @default(autoincrement())
-  type      String?  @db.VarChar(100)
-  isMail    String?  @default("0") @map("is_mail") @db.VarChar(10)
-  isSms     String?  @default("0") @map("is_sms") @db.VarChar(10)
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("notification_setting")
-}
-
-model OpdBilling {
-  id           Int      @id @default(autoincrement())
-  patientId    Int      @map("patient_id")
-  opdId        Int      @map("opd_id")
+  patient_id   Int
+  opd_id       Int
   discount     Int
-  otherCharge  String   @map("other_charge") @db.VarChar(200)
+  other_charge String   @db.VarChar(200)
   date         DateTime @db.Date
   tax          Decimal  @db.Decimal(15, 2)
-  grossTotal   Decimal  @map("gross_total") @db.Decimal(15, 2)
-  netAmount    Decimal  @map("net_amount") @db.Decimal(15, 2)
-  totalAmount  Decimal  @map("total_amount") @db.Decimal(15, 2)
-  generatedBy  Int      @map("generated_by")
+  gross_total  Decimal  @db.Decimal(15, 2)
+  net_amount   Decimal  @db.Decimal(15, 2)
+  total_amount Decimal  @db.Decimal(15, 2)
+  generated_by Int
   status       String   @db.VarChar(100)
-
-  @@map("opd_billing")
 }
 
-model OpdDetails {
-  id              Int      @id @default(autoincrement())
-  patientId       Int      @map("patient_id")
-  opdNo           String   @map("opd_no") @db.VarChar(100)
-  appointmentDate DateTime @map("appointment_date")
-  caseType        String   @map("case_type") @db.VarChar(200)
-  casualty        String   @db.VarChar(200)
-  symptoms        String   @db.VarChar(200)
-  bp              String   @db.VarChar(200)
-  height          String   @db.VarChar(100)
-  weight          String   @db.VarChar(100)
-  knownAllergies  String   @map("known_allergies") @db.VarChar(200)
-  noteRemark      String?  @map("note_remark") @db.VarChar(225)
-  refference      String   @db.VarChar(100)
-  consDoctor      Int      @map("cons_doctor")
-  amount          Decimal  @db.Decimal(15, 2)
-  tax             Decimal  @db.Decimal(15, 2)
-  paymentMode     String   @map("payment_mode") @db.VarChar(200)
-  headerNote      String   @map("header_note") @db.VarChar(200)
-  footerNote      String   @map("footer_note") @db.VarChar(200)
-  generatedBy     Int      @map("generated_by")
-
-  @@map("opd_details")
-}
-
-model OpdPatientCharges {
-  id            Int      @id @default(autoincrement())
-  date          DateTime @db.Date
-  patientId     Int      @map("patient_id")
-  opdId         Int      @map("opd_id")
-  chargeId      Int      @map("charge_id")
-  orgChargeId   Int      @map("org_charge_id")
-  applyCharge   Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt     DateTime @map("created_at")
-
-  @@map("opd_patient_charges")
-}
-
-model OpdPayment {
-  id            Int      @id @default(autoincrement())
-  patientId     Int      @map("patient_id")
-  opdId         Int      @map("opd_id")
-  paidAmount    Decimal  @map("paid_amount") @db.Decimal(15, 2)
-  balanceAmount Decimal  @map("balance_amount") @db.Decimal(15, 2)
-  totalAmount   Decimal  @map("total_amount") @db.Decimal(15, 2)
-  paymentMode   String   @map("payment_mode") @db.VarChar(100)
-  note          String   @db.VarChar(200)
-  date          DateTime @db.Date
-  document      String   @db.VarChar(200)
-
-  @@map("opd_payment")
-}
-
-model OperationTheatre {
-  id                Int      @id @default(autoincrement())
-  billNo            String   @map("bill_no") @db.VarChar(200)
-  patientId         Int      @map("patient_id")
-  customerType      String?  @map("customer_type") @db.VarChar(50)
-  chargeId          String?  @map("charge_id") @db.VarChar(11)
-  operationName     String?  @map("operation_name") @db.VarChar(100)
-  date              DateTime? @db.Date
-  operationType     String?  @map("operation_type") @db.VarChar(100)
-  consultantDoctor  String?  @map("consultant_doctor") @db.VarChar(100)
-  assConsultant1    String?  @map("ass_consultant_1") @db.VarChar(50)
-  assConsultant2    String?  @map("ass_consultant_2") @db.VarChar(50)
-  anesthetist       String?  @db.VarChar(50)
-  anaethesiaType    String?  @map("anaethesia_type") @db.VarChar(50)
-  otTechnician      String?  @map("ot_technician") @db.VarChar(100)
-  otAssistant       String?  @map("ot_assistant") @db.VarChar(100)
-  result            String?  @db.VarChar(50)
-  remark            String?  @db.VarChar(255)
-  height            String   @db.VarChar(200)
-  weight            String   @db.VarChar(200)
-  bp                String   @db.VarChar(200)
-  symptoms          String   @db.VarChar(200)
-  applyCharge       Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  generatedBy       Int      @map("generated_by")
-
-  @@map("operation_theatre")
-}
-
-model Organisation {
-  id                  Int    @id @default(autoincrement())
-  organisationName    String @map("organisation_name") @db.VarChar(200)
-  code                String @db.VarChar(50)
-  contactNo           String @map("contact_no") @db.VarChar(200)
-  address             String @db.VarChar(300)
-  contactPersonName   String @map("contact_person_name") @db.VarChar(200)
-  contactPersonPhone  String @map("contact_person_phone") @db.VarChar(200)
-
-  @@map("organisation")
-}
-
-model OrganisationsCharges {
-  id        Int    @id @default(autoincrement())
-  orgId     Int    @map("org_id")
-  chargeType String @map("charge_type") @db.VarChar(50)
-  chargeId  Int    @map("charge_id")
-  orgCharge String @map("org_charge") @db.VarChar(50)
-
-  @@map("organisations_charges")
-}
-
-model OtConsultantRegister {
-  id          Int      @id @default(autoincrement())
-  patientId   Int      @map("patient_id")
-  date        String   @db.VarChar(50)
-  insDate     DateTime @map("ins_date") @db.Date
-  insTime     DateTime @map("ins_time") @db.Time(0)
-  instruction String   @db.VarChar(200)
-  consDoctor  Int      @map("cons_doctor")
-
-  @@map("ot_consultant_register")
-}
-
-model Pathology {
-  id                   Int      @id @default(autoincrement())
-  testName             String?  @map("test_name") @db.VarChar(100)
-  shortName            String?  @map("short_name") @db.VarChar(100)
-  testType             String?  @map("test_type") @db.VarChar(100)
-  pathologyCategoryId  String   @map("pathology_category_id") @db.VarChar(11)
-  unit                 String   @db.VarChar(50)
-  subCategory          String   @map("sub_category") @db.VarChar(50)
-  reportDays           String   @map("report_days") @db.VarChar(50)
-  method               String   @db.VarChar(50)
-  chargeId             Int      @map("charge_id")
-  createdAt            DateTime @default(now()) @map("created_at")
-
-  @@map("pathology")
-}
-
-model PathologyCategory {
-  id           Int    @id @default(autoincrement())
-  categoryName String @map("category_name") @db.VarChar(100)
-
-  @@map("pathology_category")
-}
-
-model PathologyReport {
-  id                Int      @id @default(autoincrement())
-  billNo            String   @map("bill_no") @db.VarChar(200)
-  pathologyId       Int      @map("pathology_id")
-  patientId         String?  @map("patient_id") @db.VarChar(30)
-  customerType      String?  @map("customer_type") @db.VarChar(50)
-  patientName       String?  @map("patient_name") @db.VarChar(100)
-  consultantDoctor  String   @map("consultant_doctor") @db.VarChar(10)
-  reportingDate     DateTime? @map("reporting_date") @db.Date
-  description       String?  @db.VarChar(255)
-  pathologyReport   String?  @map("pathology_report") @db.VarChar(255)
-  applyCharge       Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  generatedBy       Int      @map("generated_by")
-
-  @@map("pathology_report")
-}
-
-model Patients {
-  id              Int      @id @default(autoincrement())
-  patientUniqueId Int      @map("patient_unique_id")
-  admissionDate   String?  @map("admission_date") @db.VarChar(100)
-  patientName     String?  @map("patient_name") @db.VarChar(100)
-  age             String   @db.VarChar(10)
-  month           String   @db.VarChar(200)
-  image           String?  @db.VarChar(100)
-  mobileno        String?  @db.VarChar(100)
-  email           String?  @db.VarChar(100)
-  dob             DateTime? @db.Date
-  gender          String?  @db.VarChar(100)
-  maritalStatus   String   @map("marital_status") @db.VarChar(100)
-  bloodGroup      String   @map("blood_group") @db.VarChar(200)
-  address         String   @db.Text
-  guardianName    String?  @map("guardian_name") @db.VarChar(100)
-  guardianPhone   String?  @map("guardian_phone") @db.VarChar(100)
-  guardianAddress String?  @map("guardian_address") @db.Text
-  guardianEmail   String   @map("guardian_email") @db.VarChar(100)
-  isActive        String?  @default("no") @map("is_active") @db.VarChar(255)
-  discharged      String   @db.VarChar(100)
-  patientType     String   @map("patient_type") @db.VarChar(200)
-  creditLimit     String?  @map("credit_limit") @db.VarChar(50)
-  organisation    String   @db.VarChar(100)
-  knownAllergies  String   @map("known_allergies") @db.VarChar(200)
-  oldPatient      String   @map("old_patient") @db.VarChar(100)
-  createdAt       DateTime @default(now()) @updatedAt @map("created_at")
-  disableAt       DateTime @map("disable_at") @db.Date
-  note            String   @db.VarChar(200)
-  isIpd           String   @map("is_ipd") @db.VarChar(200)
-  appKey          String   @map("app_key") @db.VarChar(100)
-
-  @@map("patients")
-}
-
-model PatientCharges {
-  id           Int      @id @default(autoincrement())
-  date         String?  @db.VarChar(50)
-  patientId    Int?     @map("patient_id")
-  ipdId        Int      @map("ipd_id")
-  chargeId     Int?     @map("charge_id")
-  orgChargeId  Int?     @map("org_charge_id")
-  applyCharge  String?  @map("apply_charge") @db.VarChar(50)
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  @@map("patient_charges")
-}
-
-model PatientTimeline {
-  id           Int      @id @default(autoincrement())
-  patientId    Int      @map("patient_id")
-  title        String   @db.VarChar(200)
-  timelineDate DateTime @map("timeline_date") @db.Date
-  description  String   @db.VarChar(200)
-  document     String   @db.VarChar(200)
-  status       String   @db.VarChar(100)
-  date         DateTime @db.Date
-
-  @@map("patient_timeline")
-}
-
-model Payment {
-  id            Int      @id @default(autoincrement())
-  patientId     Int      @map("patient_id")
-  ipdId         Int      @map("ipd_id")
-  paidAmount    Decimal  @map("paid_amount") @db.Decimal(15, 2)
-  balanceAmount Decimal  @map("balance_amount") @db.Decimal(15, 2)
-  totalAmount   Decimal  @map("total_amount") @db.Decimal(15, 2)
-  paymentMode   String   @map("payment_mode") @db.VarChar(100)
-  note          String   @db.VarChar(200)
-  date          DateTime @db.Date
-  document      String?  @db.VarChar(255)
-
-  @@map("payment")
-}
-
-model PaymentSettings {
-  id                 Int      @id @default(autoincrement())
-  paymentType        String   @map("payment_type") @db.VarChar(200)
-  apiUsername        String?  @map("api_username") @db.VarChar(200)
-  apiSecretKey       String   @map("api_secret_key") @db.VarChar(200)
-  salt               String   @db.VarChar(200)
-  apiPublishableKey  String   @map("api_publishable_key") @db.VarChar(200)
-  apiPassword        String?  @map("api_password") @db.VarChar(200)
-  apiSignature       String?  @map("api_signature") @db.VarChar(200)
-  apiEmail           String?  @map("api_email") @db.VarChar(200)
-  paypalDemo         String   @map("paypal_demo") @db.VarChar(100)
-  accountNo          String   @map("account_no") @db.VarChar(200)
-  isActive           String?  @default("no") @map("is_active") @db.VarChar(255)
-  createdAt          DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("payment_settings")
-}
-
-model PayslipAllowance {
-  id            Int    @id @default(autoincrement())
-  payslipId     Int    @map("payslip_id")
-  allowanceType String @map("allowance_type") @db.VarChar(200)
-  amount        Int
-  staffId       Int    @map("staff_id")
-  calType       String @map("cal_type") @db.VarChar(100)
-
-  @@map("payslip_allowance")
-}
-
-model Pedia {
-  id                Int      @id @default(autoincrement())
-  billNo            String   @map("bill_no") @db.VarChar(200)
-  patientId         Int      @map("patient_id")
-  customerType      String?  @map("customer_type") @db.VarChar(50)
-  chargeId          String?  @map("charge_id") @db.VarChar(11)
-  operationName     String?  @map("operation_name") @db.VarChar(100)
-  date              DateTime? @db.Date
-  operationType     String?  @map("operation_type") @db.VarChar(100)
-  consultantDoctor  String?  @map("consultant_doctor") @db.VarChar(100)
-  assConsultant1    String?  @map("ass_consultant_1") @db.VarChar(50)
-  assConsultant2    String?  @map("ass_consultant_2") @db.VarChar(50)
-  anesthetist       String?  @db.VarChar(50)
-  anaethesiaType    String?  @map("anaethesia_type") @db.VarChar(50)
-  otTechnician      String?  @map("ot_technician") @db.VarChar(100)
-  otAssistant       String?  @map("ot_assistant") @db.VarChar(100)
-  result            String?  @db.VarChar(50)
-  remark            String?  @db.VarChar(255)
-  height            String   @db.VarChar(200)
-  weight            String   @db.VarChar(200)
-  bp                String   @db.VarChar(200)
-  symptoms          String   @db.VarChar(200)
-  applyCharge       Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  generatedBy       Int      @map("generated_by")
-
-  @@map("pedia")
-}
-
-model PediaConsultantRegister {
-  id          Int      @id @default(autoincrement())
-  patientId   Int      @map("patient_id")
-  date        String   @db.VarChar(50)
-  insDate     DateTime @map("ins_date") @db.Date
-  insTime     DateTime @map("ins_time") @db.Time(0)
-  instruction String   @db.VarChar(200)
-  consDoctor  Int      @map("cons_doctor")
-
-  @@map("pedia_consultant_register")
-}
-
-model PermissionCategory {
-  id           Int      @id @default(autoincrement())
-  permGroupId  Int?     @map("perm_group_id")
-  name         String?  @db.VarChar(100)
-  shortCode    String?  @map("short_code") @db.VarChar(100)
-  enableView   Int?     @default(0) @map("enable_view")
-  enableAdd    Int?     @default(0) @map("enable_add")
-  enableEdit   Int?     @default(0) @map("enable_edit")
-  enableDelete Int?     @default(0) @map("enable_delete")
-  createdAt    DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("permission_category")
-}
-
-model PermissionGroup {
-  id          Int      @id @default(autoincrement())
-  name        String?  @db.VarChar(100)
-  shortCode   String   @map("short_code") @db.VarChar(100)
-  isActive    Int?     @default(0) @map("is_active")
-  system      Int      @map("system")
-  sortOrder   Decimal  @map("sort_order") @db.Decimal(10, 2)
-  createdAt   DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("permission_group")
-}
-
-model Pharmacy {
-  id                 Int      @id @default(autoincrement())
-  medicineName       String?  @map("medicine_name") @db.VarChar(200)
-  medicineCategoryId String   @map("medicine_category_id") @db.VarChar(50)
-  medicineImage      String   @map("medicine_image") @db.VarChar(200)
-  medicineCompany    String?  @map("medicine_company") @db.VarChar(100)
-  medicineComposition String? @map("medicine_composition") @db.VarChar(100)
-  medicineGroup      String?  @map("medicine_group") @db.VarChar(100)
-  unit               String?  @db.VarChar(50)
-  minLevel           String?  @map("min_level") @db.VarChar(50)
-  reorderLevel       String?  @map("reorder_level") @db.VarChar(50)
-  vat                String?  @db.VarChar(50)
-  unitPacking        String?  @map("unit_packing") @db.VarChar(50)
-  supplier           String?  @db.VarChar(50)
-  vatAc              String?  @map("vat_ac") @db.VarChar(50)
-  note               String   @db.VarChar(200)
-  isActive           String   @map("is_active") @db.VarChar(200)
-  createdAt          DateTime @default(now()) @map("created_at")
-
-  @@map("pharmacy")
-}
-
-model PharmacyBillBasic {
-  id           Int       @id @default(autoincrement())
-  billNo       String?   @map("bill_no") @db.VarChar(50)
-  date         DateTime?
-  patientId    String    @map("patient_id") @db.VarChar(200)
-  customerName String?   @map("customer_name") @db.VarChar(50)
-  customerType String?   @map("customer_type") @db.VarChar(50)
-  doctorName   String?   @map("doctor_name") @db.VarChar(50)
-  file         String    @db.VarChar(200)
-  opdIpdNo     String?   @map("opd_ipd_no") @db.VarChar(50)
-  total        Decimal?  @db.Decimal(15, 2)
-  discount     Decimal   @db.Decimal(15, 2)
-  tax          Decimal   @db.Decimal(15, 2)
-  netAmount    Decimal   @map("net_amount") @db.Decimal(15, 2)
-  note         String    @db.VarChar(200)
-  createdAt    DateTime  @default(now()) @map("created_at")
-  generatedBy  Int       @map("generated_by")
-
-  @@map("pharmacy_bill_basic")
-}
-
-model PharmacyBillDetail {
-  id                   Int     @id @default(autoincrement())
-  pharmacyBillBasicId  String  @map("pharmacy_bill_basic_id") @db.VarChar(50)
-  medicineCategoryId   Int     @map("medicine_category_id")
-  medicineName         String  @map("medicine_name") @db.VarChar(200)
-  expireDate           String  @map("expire_date") @db.VarChar(100)
-  batchNo              String  @map("batch_no") @db.VarChar(200)
-  quantity             String  @db.VarChar(100)
-  salePrice            Decimal @map("sale_price") @db.Decimal(15, 2)
-  amount               Decimal @db.Decimal(15, 2)
-
-  @@map("pharmacy_bill_detail")
-}
-
-model Physiotherapy {
-  id                Int      @id @default(autoincrement())
-  billNo            String   @map("bill_no") @db.VarChar(200)
-  patientId         Int      @map("patient_id")
-  customerType      String?  @map("customer_type") @db.VarChar(50)
-  chargeId          String?  @map("charge_id") @db.VarChar(11)
-  operationName     String?  @map("operation_name") @db.VarChar(100)
-  date              DateTime? @db.Date
-  operationType     String?  @map("operation_type") @db.VarChar(100)
-  consultantDoctor  String?  @map("consultant_doctor") @db.VarChar(100)
-  assConsultant1    String?  @map("ass_consultant_1") @db.VarChar(50)
-  assConsultant2    String?  @map("ass_consultant_2") @db.VarChar(50)
-  anesthetist       String?  @db.VarChar(50)
-  anaethesiaType    String?  @map("anaethesia_type") @db.VarChar(50)
-  otTechnician      String?  @map("ot_technician") @db.VarChar(100)
-  otAssistant       String?  @map("ot_assistant") @db.VarChar(100)
-  result            String?  @db.VarChar(50)
-  remark            String?  @db.VarChar(255)
-  height            String   @db.VarChar(200)
-  weight            String   @db.VarChar(200)
-  bp                String   @db.VarChar(200)
-  symptoms          String   @db.VarChar(200)
-  applyCharge       Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  generatedBy       Int      @map("generated_by")
-
-  @@map("Physiotherapy")
-}
-
-model PhyConsultantRegister {
-  id          Int      @id @default(autoincrement())
-  patientId   Int      @map("patient_id")
-  date        String   @db.VarChar(50)
-  insDate     DateTime @map("ins_date") @db.Date
-  insTime     DateTime @map("ins_time") @db.Time(0)
-  instruction String   @db.VarChar(200)
-  consDoctor  Int      @map("cons_doctor")
-
-  @@map("phy_consultant_register")
-}
-
-model Prescription {
-  id                 Int    @id @default(autoincrement())
-  opdId              Int    @map("opd_id")
-  visitId            Int    @map("visit_id")
-  medicineCategoryId Int    @map("medicine_category_id")
-  medicine           String @db.VarChar(200)
-  dosage             String @db.VarChar(200)
-  instruction        String @db.VarChar(200)
-
-  @@map("prescription")
-}
-
-model PrintSetting {
-  id          Int    @id @default(autoincrement())
-  printHeader String @map("print_header") @db.VarChar(300)
-  printFooter String @map("print_footer") @db.VarChar(200)
-  settingFor  String @map("setting_for") @db.VarChar(200)
-  isActive    String @map("is_active") @db.VarChar(50)
-
-  @@map("print_setting")
-}
-
-model Radio {
-  id                  Int      @id @default(autoincrement())
-  testName            String?  @map("test_name") @db.VarChar(100)
-  shortName           String?  @map("short_name") @db.VarChar(100)
-  testType            String?  @map("test_type") @db.VarChar(100)
-  radiologyCategoryId String   @map("radiology_category_id") @db.VarChar(11)
-  subCategory         String   @map("sub_category") @db.VarChar(50)
-  reportDays          String   @map("report_days") @db.VarChar(50)
-  chargeId            Int      @map("charge_id")
-  createdAt           DateTime @default(now()) @map("created_at")
-
-  @@map("radio")
-}
-
-model RadiologyReport {
+model opd_details {
   id               Int      @id @default(autoincrement())
-  billNo           String   @map("bill_no") @db.VarChar(200)
-  radiologyId      Int      @map("radiology_id")
-  patientId        String?  @map("patient_id") @db.VarChar(11)
-  customerType     String?  @map("customer_type") @db.VarChar(50)
-  patientName      String?  @map("patient_name") @db.VarChar(100)
-  consultantDoctor String   @map("consultant_doctor") @db.VarChar(10)
-  reportingDate    DateTime? @map("reporting_date") @db.Date
-  description      String?  @db.VarChar(255)
-  radiologyReport  String?  @map("radiology_report") @db.VarChar(255)
-  applyCharge      Decimal  @map("apply_charge") @db.Decimal(15, 2)
-  createdAt        DateTime @default(now()) @map("created_at")
-  generatedBy      Int      @map("generated_by")
-
-  @@map("radiology_report")
+  patient_id       Int
+  opd_no           String   @db.VarChar(100)
+  appointment_date DateTime
+  case_type        String   @db.VarChar(200)
+  casualty         String   @db.VarChar(200)
+  symptoms         String   @db.VarChar(200)
+  bp               String   @db.VarChar(200)
+  height           String   @db.VarChar(100)
+  weight           String   @db.VarChar(100)
+  known_allergies  String   @db.VarChar(200)
+  note_remark      String?  @db.VarChar(225)
+  refference       String   @db.VarChar(100)
+  cons_doctor      Int
+  amount           Decimal  @db.Decimal(15, 2)
+  tax              Decimal  @db.Decimal(15, 2)
+  payment_mode     String   @db.VarChar(200)
+  header_note      String   @db.VarChar(200)
+  footer_note      String   @db.VarChar(200)
+  generated_by     Int
 }
 
-model ReadNotification {
+model opd_patient_charges {
+  id            Int      @id @default(autoincrement())
+  date          DateTime @db.Date
+  patient_id    Int
+  opd_id        Int
+  charge_id     Int
+  org_charge_id Int
+  apply_charge  Decimal  @db.Decimal(15, 2)
+  created_at    DateTime
+}
+
+model opd_payment {
   id             Int      @id @default(autoincrement())
-  studentId      Int?     @map("student_id")
-  parentId       Int?     @map("parent_id")
-  staffId        Int?     @map("staff_id")
-  notificationId Int?     @map("notification_id")
-  isActive       String?  @default("no") @map("is_active") @db.VarChar(255)
-  createdAt      DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("read_notification")
+  patient_id     Int
+  opd_id         Int
+  paid_amount    Decimal  @db.Decimal(15, 2)
+  balance_amount Decimal  @db.Decimal(15, 2)
+  total_amount   Decimal  @db.Decimal(15, 2)
+  payment_mode   String   @db.VarChar(100)
+  note           String   @db.VarChar(200)
+  date           DateTime @db.Date
+  document       String   @db.VarChar(200)
 }
 
-model ReadSystemnotification {
+model operation_theatre {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  patient_id        Int
+  customer_type     String?   @db.VarChar(50)
+  charge_id         String?   @db.VarChar(11)
+  operation_name    String?   @db.VarChar(100)
+  date              DateTime? @db.Date
+  operation_type    String?   @db.VarChar(100)
+  consultant_doctor String?   @db.VarChar(100)
+  ass_consultant_1  String?   @db.VarChar(50)
+  ass_consultant_2  String?   @db.VarChar(50)
+  anesthetist       String?   @db.VarChar(50)
+  anaethesia_type   String?   @db.VarChar(50)
+  ot_technician     String?   @db.VarChar(100)
+  ot_assistant      String?   @db.VarChar(100)
+  result            String?   @db.VarChar(50)
+  remark            String?   @db.VarChar(255)
+  height            String    @db.VarChar(200)
+  weight            String    @db.VarChar(200)
+  bp                String    @db.VarChar(200)
+  symptoms          String    @db.VarChar(200)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
+}
+
+model organisation {
+  id                   Int    @id @default(autoincrement())
+  organisation_name    String @db.VarChar(200)
+  code                 String @db.VarChar(50)
+  contact_no           String @db.VarChar(200)
+  address              String @db.VarChar(300)
+  contact_person_name  String @db.VarChar(200)
+  contact_person_phone String @db.VarChar(200)
+}
+
+model organisations_charges {
+  id          Int    @id @default(autoincrement())
+  org_id      Int
+  charge_type String @db.VarChar(50)
+  charge_id   Int
+  org_charge  String @db.VarChar(50)
+}
+
+model ot_consultant_register {
+  id          Int      @id @default(autoincrement())
+  patient_id  Int
+  date        String   @db.VarChar(50)
+  ins_date    DateTime @db.Date
+  ins_time    DateTime @db.Time(0)
+  instruction String   @db.VarChar(200)
+  cons_doctor Int
+}
+
+model pathology {
+  id                    Int      @id @default(autoincrement())
+  test_name             String?  @db.VarChar(100)
+  short_name            String?  @db.VarChar(100)
+  test_type             String?  @db.VarChar(100)
+  pathology_category_id String   @db.VarChar(11)
+  unit                  String   @db.VarChar(50)
+  sub_category          String   @db.VarChar(50)
+  report_days           String   @db.VarChar(50)
+  method                String   @db.VarChar(50)
+  charge_id             Int
+  created_at            DateTime @default(now())
+}
+
+model pathology_category {
+  id            Int    @id @default(autoincrement())
+  category_name String @db.VarChar(100)
+}
+
+model pathology_report {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  pathology_id      Int
+  patient_id        String?   @db.VarChar(30)
+  customer_type     String?   @db.VarChar(50)
+  patient_name      String?   @db.VarChar(100)
+  consultant_doctor String    @db.VarChar(10)
+  reporting_date    DateTime? @db.Date
+  description       String?   @db.VarChar(255)
+  pathology_report  String?   @db.VarChar(255)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
+}
+
+model patient_charges {
+  id            Int      @id @default(autoincrement())
+  date          String?  @db.VarChar(50)
+  patient_id    Int?
+  ipd_id        Int
+  charge_id     Int?
+  org_charge_id Int?
+  apply_charge  String?  @db.VarChar(50)
+  created_at    DateTime @default(now())
+}
+
+model patient_timeline {
+  id            Int      @id @default(autoincrement())
+  patient_id    Int
+  title         String   @db.VarChar(200)
+  timeline_date DateTime @db.Date
+  description   String   @db.VarChar(200)
+  document      String   @db.VarChar(200)
+  status        String   @db.VarChar(100)
+  date          DateTime @db.Date
+}
+
+model patients {
+  id                Int       @id @default(autoincrement())
+  patient_unique_id Int
+  admission_date    String?   @db.VarChar(100)
+  patient_name      String?   @db.VarChar(100)
+  age               String    @db.VarChar(10)
+  month             String    @db.VarChar(200)
+  image             String?   @db.VarChar(100)
+  mobileno          String?   @db.VarChar(100)
+  email             String?   @db.VarChar(100)
+  dob               DateTime? @db.Date
+  gender            String?   @db.VarChar(100)
+  marital_status    String    @db.VarChar(100)
+  blood_group       String    @db.VarChar(200)
+  address           String
+  guardian_name     String?   @db.VarChar(100)
+  guardian_phone    String?   @db.VarChar(100)
+  guardian_address  String?
+  guardian_email    String    @db.VarChar(100)
+  is_active         String?   @default("no") @db.VarChar(255)
+  discharged        String    @db.VarChar(100)
+  patient_type      String    @db.VarChar(200)
+  credit_limit      String?   @db.VarChar(50)
+  organisation      String    @db.VarChar(100)
+  known_allergies   String    @db.VarChar(200)
+  old_patient       String    @db.VarChar(100)
+  created_at        DateTime  @default(now())
+  disable_at        DateTime  @db.Date
+  note              String    @db.VarChar(200)
+  is_ipd            String    @db.VarChar(200)
+  app_key           String    @db.VarChar(100)
+}
+
+model payment {
   id             Int      @id @default(autoincrement())
-  notificationId Int      @map("notification_id")
-  receiverId     Int      @map("receiver_id")
-  isActive       String   @map("is_active") @db.VarChar(200)
-  date           DateTime
-
-  @@map("read_systemnotification")
+  patient_id     Int
+  ipd_id         Int
+  paid_amount    Decimal  @db.Decimal(15, 2)
+  balance_amount Decimal  @db.Decimal(15, 2)
+  total_amount   Decimal  @db.Decimal(15, 2)
+  payment_mode   String   @db.VarChar(100)
+  note           String   @db.VarChar(200)
+  date           DateTime @db.Date
+  document       String?  @db.VarChar(255)
 }
 
-model Roles {
+model payment_settings {
+  id                  Int      @id @default(autoincrement())
+  payment_type        String   @db.VarChar(200)
+  api_username        String?  @db.VarChar(200)
+  api_secret_key      String   @db.VarChar(200)
+  salt                String   @db.VarChar(200)
+  api_publishable_key String   @db.VarChar(200)
+  api_password        String?  @db.VarChar(200)
+  api_signature       String?  @db.VarChar(200)
+  api_email           String?  @db.VarChar(200)
+  paypal_demo         String   @db.VarChar(100)
+  account_no          String   @db.VarChar(200)
+  is_active           String?  @default("no") @db.VarChar(255)
+  created_at          DateTime @default(now())
+}
+
+model payslip_allowance {
+  id             Int    @id @default(autoincrement())
+  payslip_id     Int
+  allowance_type String @db.VarChar(200)
+  amount         Int
+  staff_id       Int
+  cal_type       String @db.VarChar(100)
+}
+
+model pedia {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  patient_id        Int
+  customer_type     String?   @db.VarChar(50)
+  charge_id         String?   @db.VarChar(11)
+  operation_name    String?   @db.VarChar(100)
+  date              DateTime? @db.Date
+  operation_type    String?   @db.VarChar(100)
+  consultant_doctor String?   @db.VarChar(100)
+  ass_consultant_1  String?   @db.VarChar(50)
+  ass_consultant_2  String?   @db.VarChar(50)
+  anesthetist       String?   @db.VarChar(50)
+  anaethesia_type   String?   @db.VarChar(50)
+  ot_technician     String?   @db.VarChar(100)
+  ot_assistant      String?   @db.VarChar(100)
+  result            String?   @db.VarChar(50)
+  remark            String?   @db.VarChar(255)
+  height            String    @db.VarChar(200)
+  weight            String    @db.VarChar(200)
+  bp                String    @db.VarChar(200)
+  symptoms          String    @db.VarChar(200)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
+}
+
+model pedia_consultant_register {
+  id          Int      @id @default(autoincrement())
+  patient_id  Int
+  date        String   @db.VarChar(50)
+  ins_date    DateTime @db.Date
+  ins_time    DateTime @db.Time(0)
+  instruction String   @db.VarChar(200)
+  cons_doctor Int
+}
+
+model permission_category {
+  id            Int      @id @default(autoincrement())
+  perm_group_id Int?
+  name          String?  @db.VarChar(100)
+  short_code    String?  @db.VarChar(100)
+  enable_view   Int?     @default(0)
+  enable_add    Int?     @default(0)
+  enable_edit   Int?     @default(0)
+  enable_delete Int?     @default(0)
+  created_at    DateTime @default(now())
+}
+
+model permission_group {
+  id         Int      @id @default(autoincrement())
+  name       String?  @db.VarChar(100)
+  short_code String   @db.VarChar(100)
+  is_active  Int?     @default(0)
+  system     Int
+  sort_order Decimal  @db.Decimal(10, 2)
+  created_at DateTime @default(now())
+}
+
+model pharmacy {
+  id                   Int      @id @default(autoincrement())
+  medicine_name        String?  @db.VarChar(200)
+  medicine_category_id String   @db.VarChar(50)
+  medicine_image       String   @db.VarChar(200)
+  medicine_company     String?  @db.VarChar(100)
+  medicine_composition String?  @db.VarChar(100)
+  medicine_group       String?  @db.VarChar(100)
+  unit                 String?  @db.VarChar(50)
+  min_level            String?  @db.VarChar(50)
+  reorder_level        String?  @db.VarChar(50)
+  vat                  String?  @db.VarChar(50)
+  unit_packing         String?  @db.VarChar(50)
+  supplier             String?  @db.VarChar(50)
+  vat_ac               String?  @db.VarChar(50)
+  note                 String   @db.VarChar(200)
+  is_active            String   @db.VarChar(200)
+  created_at           DateTime @default(now())
+}
+
+model pharmacy_bill_basic {
+  id            Int       @id @default(autoincrement())
+  bill_no       String?   @db.VarChar(50)
+  date          DateTime?
+  patient_id    String    @db.VarChar(200)
+  customer_name String?   @db.VarChar(50)
+  customer_type String?   @db.VarChar(50)
+  doctor_name   String?   @db.VarChar(50)
+  file          String    @db.VarChar(200)
+  opd_ipd_no    String?   @db.VarChar(50)
+  total         Decimal?  @db.Decimal(15, 2)
+  discount      Decimal   @db.Decimal(15, 2)
+  tax           Decimal   @db.Decimal(15, 2)
+  net_amount    Decimal   @db.Decimal(15, 2)
+  note          String    @db.VarChar(200)
+  created_at    DateTime  @default(now())
+  generated_by  Int
+}
+
+model pharmacy_bill_detail {
+  id                     Int     @id @default(autoincrement())
+  pharmacy_bill_basic_id String  @db.VarChar(50)
+  medicine_category_id   Int
+  medicine_name          String  @db.VarChar(200)
+  expire_date            String  @db.VarChar(100)
+  batch_no               String  @db.VarChar(200)
+  quantity               String  @db.VarChar(100)
+  sale_price             Decimal @db.Decimal(15, 2)
+  amount                 Decimal @db.Decimal(15, 2)
+}
+
+model phy_consultant_register {
+  id          Int      @id @default(autoincrement())
+  patient_id  Int
+  date        String   @db.VarChar(50)
+  ins_date    DateTime @db.Date
+  ins_time    DateTime @db.Time(0)
+  instruction String   @db.VarChar(200)
+  cons_doctor Int
+}
+
+model prescription {
+  id                   Int    @id @default(autoincrement())
+  opd_id               Int
+  visit_id             Int
+  medicine_category_id Int
+  medicine             String @db.VarChar(200)
+  dosage               String @db.VarChar(200)
+  instruction          String @db.VarChar(200)
+}
+
+model print_setting {
+  id           Int    @id @default(autoincrement())
+  print_header String @db.VarChar(300)
+  print_footer String @db.VarChar(200)
+  setting_for  String @db.VarChar(200)
+  is_active    String @db.VarChar(50)
+}
+
+model radio {
+  id                    Int      @id @default(autoincrement())
+  test_name             String?  @db.VarChar(100)
+  short_name            String?  @db.VarChar(100)
+  test_type             String?  @db.VarChar(100)
+  radiology_category_id String   @db.VarChar(11)
+  sub_category          String   @db.VarChar(50)
+  report_days           String   @db.VarChar(50)
+  charge_id             Int
+  created_at            DateTime @default(now())
+}
+
+model radiology_report {
+  id                Int       @id @default(autoincrement())
+  bill_no           String    @db.VarChar(200)
+  radiology_id      Int
+  patient_id        String?   @db.VarChar(11)
+  customer_type     String?   @db.VarChar(50)
+  patient_name      String?   @db.VarChar(100)
+  consultant_doctor String    @db.VarChar(10)
+  reporting_date    DateTime? @db.Date
+  description       String?   @db.VarChar(255)
+  radiology_report  String?   @db.VarChar(255)
+  apply_charge      Decimal   @db.Decimal(15, 2)
+  created_at        DateTime  @default(now())
+  generated_by      Int
+}
+
+model read_notification {
+  id              Int      @id @default(autoincrement())
+  student_id      Int?
+  parent_id       Int?
+  staff_id        Int?
+  notification_id Int?
+  is_active       String?  @default("no") @db.VarChar(255)
+  created_at      DateTime @default(now())
+}
+
+model read_systemnotification {
+  id              Int      @id @default(autoincrement())
+  notification_id Int
+  receiver_id     Int
+  is_active       String   @db.VarChar(200)
+  date            DateTime
+}
+
+model roles {
   id            Int      @id @default(autoincrement())
   name          String?  @db.VarChar(100)
   slug          String?  @db.VarChar(150)
-  isActive      Int?     @default(0) @map("is_active")
-  isSystem      Int      @default(0) @map("is_system")
-  isSuperadmin  Int      @default(0) @map("is_superadmin")
-  createdAt     DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("roles")
+  is_active     Int?     @default(0)
+  is_system     Int      @default(0)
+  is_superadmin Int      @default(0)
+  created_at    DateTime @default(now())
 }
 
-model RolesPermissions {
+model roles_permissions {
+  id          Int      @id @default(autoincrement())
+  role_id     Int?
+  perm_cat_id Int?
+  can_view    Int?
+  can_add     Int?
+  can_edit    Int?
+  can_delete  Int?
+  created_at  DateTime @default(now())
+}
+
+model sch_settings {
+  id                     Int      @id @default(0)
+  name                   String?  @db.VarChar(100)
+  email                  String?  @db.VarChar(100)
+  phone                  String?  @db.VarChar(50)
+  address                String?
+  lang_id                Int?
+  dise_code              String?  @db.VarChar(50)
+  date_format            String   @db.VarChar(50)
+  time_format            String?  @default("24-hour") @db.VarChar(20)
+  currency               String   @db.VarChar(50)
+  currency_symbol        String   @db.VarChar(50)
+  is_rtl                 String?  @default("disabled") @db.VarChar(10)
+  timezone               String?  @default("UTC") @db.VarChar(30)
+  session_id             Int?
+  start_month            String   @db.VarChar(40)
+  image                  String?  @db.VarChar(100)
+  mini_logo              String   @db.VarChar(200)
+  theme                  String   @default("default.jpg") @db.VarChar(200)
+  credit_limit           String?  @db.VarChar(255)
+  opd_record_month       String?  @db.VarChar(50)
+  is_active              String?  @default("no") @db.VarChar(255)
+  created_at             DateTime @default(now())
+  cron_secret_key        String   @db.VarChar(100)
+  fee_due_days           Int?     @default(0)
+  doctor_restriction     String   @db.VarChar(100)
+  superadmin_restriction String   @db.VarChar(200)
+}
+
+model send_notification {
+  id              Int       @id @default(autoincrement())
+  title           String?   @db.VarChar(50)
+  publish_date    DateTime? @db.Date
+  date            DateTime? @db.Date
+  message         String?
+  visible_student String    @default("no") @db.VarChar(10)
+  visible_staff   String    @default("no") @db.VarChar(10)
+  visible_parent  String    @default("no") @db.VarChar(10)
+  created_by      String?   @db.VarChar(60)
+  created_id      Int?
+  is_active       String?   @default("no") @db.VarChar(255)
+  created_at      DateTime  @default(now())
+}
+
+model sms_config {
   id         Int      @id @default(autoincrement())
-  roleId     Int?     @map("role_id")
-  permCatId  Int?     @map("perm_cat_id")
-  canView    Int?     @map("can_view")
-  canAdd     Int?     @map("can_add")
-  canEdit    Int?     @map("can_edit")
-  canDelete  Int?     @map("can_delete")
-  createdAt  DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("roles_permissions")
+  type       String   @db.VarChar(50)
+  name       String   @db.VarChar(100)
+  api_id     String   @db.VarChar(100)
+  authkey    String   @db.VarChar(100)
+  senderid   String   @db.VarChar(100)
+  contact    String?
+  username   String?  @db.VarChar(150)
+  url        String?  @db.VarChar(150)
+  password   String?  @db.VarChar(150)
+  is_active  String?  @default("disabled") @db.VarChar(255)
+  created_at DateTime @default(now())
 }
 
-model SchSettings {
-  id                    Int      @id @default(0)
-  name                  String?  @db.VarChar(100)
-  email                 String?  @db.VarChar(100)
-  phone                 String?  @db.VarChar(50)
-  address               String?  @db.Text
-  langId                Int?     @map("lang_id")
-  diseCode              String?  @map("dise_code") @db.VarChar(50)
-  dateFormat            String   @map("date_format") @db.VarChar(50)
-  timeFormat            String?  @default("24-hour") @map("time_format") @db.VarChar(20)
-  currency              String   @db.VarChar(50)
-  currencySymbol        String   @map("currency_symbol") @db.VarChar(50)
-  isRtl                 String?  @default("disabled") @map("is_rtl") @db.VarChar(10)
-  timezone              String?  @default("UTC") @map("timezone") @db.VarChar(30)
-  sessionId             Int?     @map("session_id")
-  startMonth            String   @map("start_month") @db.VarChar(40)
-  image                 String?  @db.VarChar(100)
-  miniLogo              String   @map("mini_logo") @db.VarChar(200)
-  theme                 String   @default("default.jpg") @db.VarChar(200)
-  creditLimit           String?  @map("credit_limit") @db.VarChar(255)
-  opdRecordMonth        String?  @map("opd_record_month") @db.VarChar(50)
-  isActive              String?  @default("no") @map("is_active") @db.VarChar(255)
-  createdAt             DateTime @default(now()) @updatedAt @map("created_at")
-  cronSecretKey         String   @map("cron_secret_key") @db.VarChar(100)
-  feeDueDays            Int?     @default(0) @map("fee_due_days")
-  doctorRestriction     String   @map("doctor_restriction") @db.VarChar(100)
-  superadminRestriction String   @map("superadmin_restriction") @db.VarChar(200)
-
-  @@map("sch_settings")
-}
-
-model SendNotification {
-  id             Int       @id @default(autoincrement())
-  title          String?   @db.VarChar(50)
-  publishDate    DateTime? @map("publish_date") @db.Date
-  date           DateTime? @db.Date
-  message        String?   @db.Text
-  visibleStudent String    @default("no") @map("visible_student") @db.VarChar(10)
-  visibleStaff   String    @default("no") @map("visible_staff") @db.VarChar(10)
-  visibleParent  String    @default("no") @map("visible_parent") @db.VarChar(10)
-  createdBy      String?   @map("created_by") @db.VarChar(60)
-  createdId      Int?      @map("created_id")
-  isActive       String?   @default("no") @map("is_active") @db.VarChar(255)
-  createdAt      DateTime  @default(now()) @updatedAt @map("created_at")
-
-  @@map("send_notification")
-}
-
-model SmsConfig {
-  id        Int      @id @default(autoincrement())
-  type      String   @db.VarChar(50)
-  name      String   @db.VarChar(100)
-  apiId     String   @map("api_id") @db.VarChar(100)
-  authkey   String   @db.VarChar(100)
-  senderid  String   @db.VarChar(100)
-  contact   String?  @db.Text
-  username  String?  @db.VarChar(150)
-  url       String?  @db.VarChar(150)
-  password  String?  @db.VarChar(150)
-  isActive  String?  @default("disabled") @map("is_active") @db.VarChar(255)
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("sms_config")
-}
-
-model Source {
+model source {
   id          Int    @id @default(autoincrement())
   source      String @db.VarChar(100)
-  description String @db.Text
-
-  @@map("source")
+  description String
 }
 
-model Staff {
-  id                    Int      @id @default(autoincrement())
-  employeeId            String   @unique @map("employee_id") @db.VarChar(200)
-  department            String   @db.VarChar(100)
-  designation           String   @db.VarChar(100)
-  qualification         String   @db.VarChar(200)
-  workExp               String   @map("work_exp") @db.VarChar(200)
-  specialization        String   @db.VarChar(200)
-  name                  String   @db.VarChar(200)
-  surname               String   @db.VarChar(200)
-  fatherName            String   @map("father_name") @db.VarChar(200)
-  motherName            String   @map("mother_name") @db.VarChar(200)
-  contactNo             String   @map("contact_no") @db.VarChar(200)
-  emergencyContactNo    String   @map("emergency_contact_no") @db.VarChar(200)
-  email                 String   @db.VarChar(200)
-  dob                   DateTime @db.Date
-  maritalStatus         String   @map("marital_status") @db.VarChar(100)
-  dateOfJoining         DateTime @map("date_of_joining") @db.Date
-  dateOfLeaving         DateTime @map("date_of_leaving") @db.Date
-  localAddress          String   @map("local_address") @db.VarChar(300)
-  permanentAddress      String   @map("permanent_address") @db.VarChar(200)
-  note                  String   @db.VarChar(200)
-  image                 String   @db.VarChar(200)
-  password              String   @db.VarChar(250)
-  gender                String   @db.VarChar(50)
-  bloodGroup            String   @map("blood_group") @db.VarChar(100)
-  accountTitle          String   @map("account_title") @db.VarChar(200)
-  bankAccountNo         String   @map("bank_account_no") @db.VarChar(200)
-  bankName              String   @map("bank_name") @db.VarChar(200)
-  ifscCode              String   @map("ifsc_code") @db.VarChar(200)
-  bankBranch            String   @map("bank_branch") @db.VarChar(100)
-  payscale              String   @db.VarChar(200)
-  basicSalary           String   @map("basic_salary") @db.VarChar(200)
-  epfNo                 String   @map("epf_no") @db.VarChar(200)
-  contractType          String   @map("contract_type") @db.VarChar(100)
-  shift                 String   @db.VarChar(100)
-  location              String   @db.VarChar(100)
-  facebook              String   @db.VarChar(200)
-  twitter               String   @db.VarChar(200)
-  linkedin              String   @db.VarChar(200)
-  instagram             String   @db.VarChar(200)
-  resume                String   @db.VarChar(200)
-  joiningLetter         String   @map("joining_letter") @db.VarChar(200)
-  resignationLetter     String   @map("resignation_letter") @db.VarChar(200)
-  otherDocumentName     String   @map("other_document_name") @db.VarChar(200)
-  otherDocumentFile     String   @map("other_document_file") @db.VarChar(200)
-  userId                Int      @map("user_id")
-  isActive              Int      @map("is_active")
-  verificationCode      String   @map("verification_code") @db.VarChar(100)
-
-  @@map("staff")
+model staff {
+  id                   Int      @id @default(autoincrement())
+  employee_id          String   @unique @db.VarChar(200)
+  department           String   @db.VarChar(100)
+  designation          String   @db.VarChar(100)
+  qualification        String?  @db.VarChar(200)
+  work_exp             String?  @db.VarChar(200)
+  specialization       String?  @db.VarChar(200)
+  name                 String   @db.VarChar(200)
+  surname              String?  @db.VarChar(200)
+  father_name          String?  @db.VarChar(200)
+  mother_name          String?  @db.VarChar(200)
+  contact_no           String   @db.VarChar(200)
+  emergency_contact_no String?  @db.VarChar(200)
+  email                String   @db.VarChar(200)
+  dob                  DateTime? @db.Date
+  marital_status       String?  @db.VarChar(100)
+  date_of_joining      DateTime @db.Date
+  date_of_leaving      DateTime? @db.Date
+  local_address        String?  @db.VarChar(300)
+  permanent_address    String?  @db.VarChar(200)
+  note                 String?  @db.VarChar(200)
+  image                String?  @db.VarChar(200)
+  password             String?  @db.VarChar(250)
+  gender               String?  @db.VarChar(50)
+  blood_group          String?  @db.VarChar(100)
+  account_title        String?  @db.VarChar(200)
+  bank_account_no      String?  @db.VarChar(200)
+  bank_name            String?  @db.VarChar(200)
+  ifsc_code            String?  @db.VarChar(200)
+  bank_branch          String?  @db.VarChar(100)
+  payscale             String?  @db.VarChar(200)
+  basic_salary         String?  @db.VarChar(200)
+  epf_no               String?  @db.VarChar(200)
+  contract_type        String?  @db.VarChar(100)
+  shift                String?  @db.VarChar(100)
+  location             String?  @db.VarChar(100)
+  facebook             String?  @db.VarChar(200)
+  twitter              String?  @db.VarChar(200)
+  linkedin             String?  @db.VarChar(200)
+  instagram            String?  @db.VarChar(200)
+  resume               String?  @db.VarChar(200)
+  joining_letter       String?  @db.VarChar(200)
+  resignation_letter   String?  @db.VarChar(200)
+  other_document_name  String?  @db.VarChar(200)
+  other_document_file  String?  @db.VarChar(200)
+  user_id              Int?
+  is_active            Int?
+  verification_code    String?  @db.VarChar(100)
 }
 
-model StaffAttendance {
-  id                    Int      @id @default(autoincrement())
-  date                  DateTime @db.Date
-  staffId               Int      @map("staff_id")
-  staffAttendanceTypeId Int      @map("staff_attendance_type_id")
-  remark                String   @db.VarChar(200)
-  isActive              Int      @map("is_active")
-  createdAt             DateTime @map("created_at")
-  updatedAt             Int      @map("updated_at")
-
-  @@map("staff_attendance")
+model staff_attendance {
+  id                       Int      @id @default(autoincrement())
+  date                     DateTime @db.Date
+  staff_id                 Int
+  staff_attendance_type_id Int
+  remark                   String   @db.VarChar(200)
+  is_active                Int
+  created_at               DateTime
+  updated_at               Int
 }
 
-model StaffAttendanceType {
-  id        Int      @id @default(autoincrement())
-  type      String   @db.VarChar(200)
-  keyValue  String   @map("key_value") @db.VarChar(200)
-  isActive  String   @map("is_active") @db.VarChar(50)
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("staff_attendance_type")
+model staff_attendance_type {
+  id         Int      @id @default(autoincrement())
+  type       String   @db.VarChar(200)
+  key_value  String   @db.VarChar(200)
+  is_active  String   @db.VarChar(50)
+  created_at DateTime @default(now())
 }
 
-model StaffDesignation {
+model staff_designation {
   id          Int    @id @default(autoincrement())
   designation String @db.VarChar(200)
-  isActive    String @map("is_active") @db.VarChar(100)
-
-  @@map("staff_designation")
+  is_active   String @db.VarChar(100)
 }
 
-model StaffLeaveDetails {
+model staff_leave_details {
   id            Int    @id @default(autoincrement())
-  staffId       Int    @map("staff_id")
-  leaveTypeId   Int    @map("leave_type_id")
-  allotedLeave  String @map("alloted_leave") @db.VarChar(100)
-
-  @@map("staff_leave_details")
+  staff_id      Int
+  leave_type_id Int
+  alloted_leave String @db.VarChar(100)
 }
 
-model StaffLeaveRequest {
-  id             Int      @id @default(autoincrement())
-  staffId        Int      @map("staff_id")
-  leaveTypeId    Int      @map("leave_type_id")
-  leaveFrom      DateTime @map("leave_from") @db.Date
-  leaveTo        DateTime @map("leave_to") @db.Date
-  leaveDays      Int      @map("leave_days")
-  employeeRemark String   @map("employee_remark") @db.VarChar(200)
-  adminRemark    String   @map("admin_remark") @db.VarChar(200)
-  status         String   @db.VarChar(100)
-  appliedBy      String   @map("applied_by") @db.VarChar(200)
-  documentFile   String   @map("document_file") @db.VarChar(200)
-  date           DateTime @db.Date
-
-  @@map("staff_leave_request")
-}
-
-model StaffPayroll {
-  id          Int    @id @default(autoincrement())
-  basicSalary Int    @map("basic_salary")
-  payScale    String @map("pay_scale") @db.VarChar(200)
-  grade       String @db.VarChar(50)
-  isActive    String @map("is_active") @db.VarChar(50)
-
-  @@map("staff_payroll")
-}
-
-model StaffPayslip {
+model staff_leave_request {
   id              Int      @id @default(autoincrement())
-  staffId         Int      @map("staff_id")
+  staff_id        Int
+  leave_type_id   Int
+  leave_from      DateTime @db.Date
+  leave_to        DateTime @db.Date
+  leave_days      Int
+  employee_remark String   @db.VarChar(200)
+  admin_remark    String   @db.VarChar(200)
+  status          String   @db.VarChar(100)
+  applied_by      String   @db.VarChar(200)
+  document_file   String   @db.VarChar(200)
+  date            DateTime @db.Date
+}
+
+model staff_payroll {
+  id           Int    @id @default(autoincrement())
+  basic_salary Int
+  pay_scale    String @db.VarChar(200)
+  grade        String @db.VarChar(50)
+  is_active    String @db.VarChar(50)
+}
+
+model staff_payslip {
+  id              Int      @id @default(autoincrement())
+  staff_id        Int
   basic           Int
-  totalAllowance  Int      @map("total_allowance")
-  totalDeduction  Int      @map("total_deduction")
-  leaveDeduction  Int      @map("leave_deduction")
+  total_allowance Int
+  total_deduction Int
+  leave_deduction Int
   tax             Decimal  @db.Decimal(15, 2)
-  netSalary       Decimal  @map("net_salary") @db.Decimal(15, 2)
+  net_salary      Decimal  @db.Decimal(15, 2)
   status          String   @db.VarChar(100)
   month           String   @db.VarChar(200)
   year            String   @db.VarChar(200)
-  paymentMode     String   @map("payment_mode") @db.VarChar(200)
-  paymentDate     DateTime @map("payment_date") @db.Date
+  payment_mode    String   @db.VarChar(200)
+  payment_date    DateTime @db.Date
   remark          String   @db.VarChar(200)
-
-  @@map("staff_payslip")
 }
 
-model StaffRoles {
-  id        Int      @id @default(autoincrement())
-  roleId    Int?     @map("role_id")
-  staffId   Int?     @map("staff_id")
-  isActive  Int?     @default(0) @map("is_active")
-  createdAt DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("staff_roles")
+model staff_roles {
+  id         Int      @id @default(autoincrement())
+  role_id    Int?
+  staff_id   Int?
+  is_active  Int?     @default(0)
+  created_at DateTime @default(now())
 }
 
-model StaffTimeline {
-  id           Int      @id @default(autoincrement())
-  staffId      Int      @map("staff_id")
-  title        String   @db.VarChar(200)
-  timelineDate DateTime @map("timeline_date") @db.Date
-  description  String   @db.VarChar(300)
-  document     String   @db.VarChar(200)
-  status       String   @db.VarChar(200)
-  date         DateTime @db.Date
-
-  @@map("staff_timeline")
-}
-
-model SupplierBillBasic {
-  id           Int      @id @default(autoincrement())
-  purchaseNo   String   @map("purchase_no") @db.VarChar(200)
-  date         String   @db.VarChar(200)
-  supplierId   Int      @map("supplier_id")
-  supplierName String   @map("supplier_name") @db.VarChar(200)
-  file         String   @db.VarChar(200)
-  total        String   @db.VarChar(200)
-  tax          String   @db.VarChar(200)
-  discount     String   @db.VarChar(200)
-  netAmount    String   @map("net_amount") @db.VarChar(200)
-  note         String   @db.VarChar(200)
-  createdAt    DateTime @default(now()) @updatedAt @map("created_at")
-
-  @@map("supplier_bill_basic")
-}
-
-model SupplierBillDetail {
-  id                   Int    @id @default(autoincrement())
-  supplierBillBasicId  String @map("supplier_bill_basic_id") @db.VarChar(200)
-  medicineCategoryId   String @map("medicine_category_id") @db.VarChar(200)
-  medicineName         String @map("medicine_name") @db.VarChar(200)
-  expireDate           String @map("expire_date") @db.VarChar(100)
-  batchNo              String @map("batch_no") @db.VarChar(200)
-  quantity             String @db.VarChar(100)
-  purchasePrice        String @map("purchase_price") @db.VarChar(200)
-  mrp                  String @db.VarChar(200)
-  salePrice            String @map("sale_price") @db.VarChar(200)
-  amount               String @db.VarChar(200)
-
-  @@map("supplier_bill_detail")
-}
-
-model SupplierCategory {
-  id                    Int    @id @default(autoincrement())
-  supplierCategory      String @map("supplier_category") @db.VarChar(200)
-  contact               String @db.VarChar(200)
-  supplierPerson        String @map("supplier_person") @db.VarChar(200)
-  supplierPersonContact String @map("supplier_person_contact") @db.VarChar(200)
-  address               String @db.VarChar(200)
-
-  @@map("supplier_category")
-}
-
-model SystemNotification {
-  id                 Int      @id @default(autoincrement())
-  notificationTitle  String   @map("notification_title") @db.VarChar(200)
-  notificationType   String   @map("notification_type") @db.VarChar(200)
-  notificationDesc   String   @map("notification_desc") @db.VarChar(200)
-  notificationFor    String   @map("notification_for") @db.VarChar(200)
-  receiverId         Int      @map("receiver_id")
-  date               DateTime
-  isActive           String   @map("is_active") @db.VarChar(200)
-
-  @@map("system_notification")
-}
-
-model TestTypeReport {
-  id            Int       @id @default(autoincrement())
-  radiologyId   Int       @map("radiology_id")
-  type          String?   @db.VarChar(100)
-  testName      String?   @map("test_name") @db.VarChar(100)
-  reportingDate DateTime? @map("reporting_date") @db.Date
-  description   String?   @db.VarChar(255)
-  testReport    String?   @map("test_report") @db.VarChar(255)
-  createdAt     DateTime  @default(now()) @map("created_at")
-
-  @@map("test_type_report")
-}
-
-model TpaDoctorcharges {
-  id        Int    @id @default(autoincrement())
-  orgId     Int    @map("org_id")
-  chargeId  Int    @map("charge_id")
-  orgCharge String @map("org_charge") @db.VarChar(50)
-
-  @@map("tpa_doctorcharges")
-}
-
-model TpaMaster {
-  id                 Int    @id @default(autoincrement())
-  organisation       String @db.VarChar(200)
-  chargeId           Int    @map("charge_id")
-  organisationCharge String @map("organisation_charge") @db.VarChar(200)
-
-  @@map("tpa_master")
-}
-
-model Userlog {
+model staff_timeline {
   id            Int      @id @default(autoincrement())
-  user          String?  @db.VarChar(100)
-  role          String?  @db.VarChar(100)
-  ipaddress     String?  @db.VarChar(100)
-  userAgent     String?  @map("user_agent") @db.VarChar(500)
-  loginDatetime DateTime @default(now()) @updatedAt @map("login_datetime")
-
-  @@map("userlog")
+  staff_id      Int
+  title         String   @db.VarChar(200)
+  timeline_date DateTime @db.Date
+  description   String   @db.VarChar(300)
+  document      String   @db.VarChar(200)
+  status        String   @db.VarChar(200)
+  date          DateTime @db.Date
 }
 
-model Users {
-  id               Int      @id @default(autoincrement())
-  userId           Int      @map("user_id")
-  username         String?  @db.VarChar(50)
-  password         String?  @db.VarChar(255)
-  childs           String   @db.Text
-  role             String   @db.VarChar(30)
-  verificationCode String   @map("verification_code") @db.VarChar(200)
-  isActive         String?  @default("yes") @map("is_active") @db.VarChar(255)
-  createdAt        DateTime @default(now()) @updatedAt @map("created_at")
+model supplier_bill_basic {
+  id            Int      @id @default(autoincrement())
+  purchase_no   String   @db.VarChar(200)
+  date          String   @db.VarChar(200)
+  supplier_id   Int
+  supplier_name String   @db.VarChar(200)
+  file          String   @db.VarChar(200)
+  total         String   @db.VarChar(200)
+  tax           String   @db.VarChar(200)
+  discount      String   @db.VarChar(200)
+  net_amount    String   @db.VarChar(200)
+  note          String   @db.VarChar(200)
+  created_at    DateTime @default(now())
+}
+
+model supplier_bill_detail {
+  id                     Int    @id @default(autoincrement())
+  supplier_bill_basic_id String @db.VarChar(200)
+  medicine_category_id   String @db.VarChar(200)
+  medicine_name          String @db.VarChar(200)
+  expire_date            String @db.VarChar(100)
+  batch_no               String @db.VarChar(200)
+  quantity               String @db.VarChar(100)
+  purchase_price         String @db.VarChar(200)
+  mrp                    String @db.VarChar(200)
+  sale_price             String @db.VarChar(200)
+  amount                 String @db.VarChar(200)
+}
+
+model supplier_category {
+  id                      Int    @id @default(autoincrement())
+  supplier_category       String @db.VarChar(200)
+  contact                 String @db.VarChar(200)
+  supplier_person         String @db.VarChar(200)
+  supplier_person_contact String @db.VarChar(200)
+  address                 String @db.VarChar(200)
+}
+
+model system_notification {
+  id                 Int      @id @default(autoincrement())
+  notification_title String   @db.VarChar(200)
+  notification_type  String   @db.VarChar(200)
+  notification_desc  String   @db.VarChar(200)
+  notification_for   String   @db.VarChar(200)
+  receiver_id        Int
+  date               DateTime
+  is_active          String   @db.VarChar(200)
+}
+
+model test_type_report {
+  id             Int       @id @default(autoincrement())
+  radiology_id   Int
+  type           String?   @db.VarChar(100)
+  test_name      String?   @db.VarChar(100)
+  reporting_date DateTime? @db.Date
+  description    String?   @db.VarChar(255)
+  test_report    String?   @db.VarChar(255)
+  created_at     DateTime  @default(now())
+}
+
+model tpa_doctorcharges {
+  id         Int    @id @default(autoincrement())
+  org_id     Int
+  charge_id  Int
+  org_charge String @db.VarChar(50)
+}
+
+model tpa_master {
+  id                  Int    @id @default(autoincrement())
+  organisation        String @db.VarChar(200)
+  charge_id           Int
+  organisation_charge String @db.VarChar(200)
+}
+
+model userlog {
+  id             Int      @id @default(autoincrement())
+  user           String?  @db.VarChar(100)
+  role           String?  @db.VarChar(100)
+  ipaddress      String?  @db.VarChar(100)
+  user_agent     String?  @db.VarChar(500)
+  login_datetime DateTime @default(now())
+}
+
+model users {
+  id                    Int       @id @default(autoincrement())
+  userId                Int?      @map("user_id")
+  username              String?   @db.VarChar(50)
+  email                 String?   @db.VarChar(255)
+  name                  String?   @db.VarChar(255)
+  password              String?   @db.VarChar(255)
+  childs                String?   @default("")
+  role                  String    @db.VarChar(30)
+  verificationCode      String?   @default("") @map("verification_code") @db.VarChar(200)
+  isActive              String?   @default("yes") @map("is_active") @db.VarChar(255)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  
+  // Account lockout fields
+  loginAttempts         Int       @default(0) @map("login_attempts")
+  lockedUntil           DateTime? @map("locked_until")
+  
+  // Last login tracking
+  lastLogin             DateTime? @map("last_login")
+  
+  // Password reset fields
+  passwordResetToken    String?   @map("password_reset_token") @db.VarChar(255)
+  passwordResetExpiry   DateTime? @map("password_reset_expiry")
+  
+  // Email verification fields
+  emailVerified         Boolean   @default(false) @map("email_verified")
+  emailVerificationToken String?  @map("email_verification_token") @db.VarChar(255)
+
+  // Temporary admin signup fields
+  isTemporaryAdmin      Boolean   @default(false) @map("is_temporary_admin")
+  firstLoginAt          DateTime? @map("first_login_at")
+
+  // Role-based access control
+  userFeatureAccess     UserFeatureAccess[]
 
   @@map("users")
 }
 
-model Vehicles {
-  id               Int      @id @default(autoincrement()) 
-  vehicleNo        String?  @map("vehicle_no") @db.VarChar(20)
-  vehicleModel     String   @default("None") @map("vehicle_model") @db.VarChar(100)
-  manufactureYear  String?  @map("manufacture_year") @db.VarChar(4)
-  vehicleType      String   @map("vehicle_type") @db.VarChar(100)
-  driverName       String?  @map("driver_name") @db.VarChar(50)
-  driverLicence    String   @default("None") @map("driver_licence") @db.VarChar(50)
-  driverContact    String?  @map("driver_contact") @db.VarChar(20)
-  note             String?  @db.Text
-  createdAt        DateTime @default(now()) @updatedAt @map("created_at")
+// Role-based permission model
+model RolePermission {
+  id                Int       @id @default(autoincrement())
+  role              String    @db.VarChar(50)
+  feature           String    @db.VarChar(100)
+  canView           Boolean   @default(false) @map("can_view")
+  canCreate         Boolean   @default(false) @map("can_create")
+  canEdit           Boolean   @default(false) @map("can_edit")
+  canDelete         Boolean   @default(false) @map("can_delete")
+  canApprove        Boolean   @default(false) @map("can_approve")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  updatedBy         Int?      @map("updated_by")
 
-  @@map("vehicles")
+  @@unique([role, feature])
+  @@map("role_permissions")
 }
 
-model VisitorsBook {
+// User-specific feature access (overrides role permissions)
+model UserFeatureAccess {
+  id                Int       @id @default(autoincrement())
+  userId            Int       @map("user_id")
+  user              users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature           String    @db.VarChar(100)
+  step              String?   @db.VarChar(100)
+  isAllowed         Boolean   @default(true) @map("is_allowed")
+  reason            String?   @db.VarChar(255)
+  grantedBy         Int?      @map("granted_by")
+  grantedAt         DateTime  @default(now()) @map("granted_at")
+  revokedAt         DateTime? @map("revoked_at")
+
+  @@unique([userId, feature, step])
+  @@map("user_feature_access")
+}
+
+// Feature definition model
+model FeatureDefinition {
+  id                Int       @id @default(autoincrement())
+  name              String    @unique @db.VarChar(100)
+  description       String?   @db.VarChar(255)
+  module            String    @db.VarChar(50)
+  steps             String?   @db.Text
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@map("feature_definitions")
+}
+
+model vehicles {
+  id               Int      @id @default(autoincrement())
+  vehicle_no       String?  @db.VarChar(20)
+  vehicle_model    String   @default("None") @db.VarChar(100)
+  manufacture_year String?  @db.VarChar(4)
+  vehicle_type     String   @db.VarChar(100)
+  driver_name      String?  @db.VarChar(50)
+  driver_licence   String   @default("None") @db.VarChar(50)
+  driver_contact   String?  @db.VarChar(20)
+  note             String?
+  created_at       DateTime @default(now())
+}
+
+model visit_details {
+  id               Int      @id @default(autoincrement())
+  patient_id       Int
+  opd_id           Int
+  opd_no           String   @db.VarChar(100)
+  cons_doctor      Int
+  case_type        String   @db.VarChar(200)
+  appointment_date DateTime
+  symptoms         String   @db.VarChar(200)
+  bp               String   @db.VarChar(100)
+  height           String   @db.VarChar(100)
+  weight           String   @db.VarChar(100)
+  known_allergies  String   @db.VarChar(100)
+  casualty         String   @db.VarChar(200)
+  refference       String   @db.VarChar(200)
+  date             DateTime @db.Date
+  note             String   @db.VarChar(100)
+  amount           Decimal  @db.Decimal(15, 2)
+  tax              Decimal  @db.Decimal(15, 2)
+  note_remark      String
+  payment_mode     String   @db.VarChar(100)
+  generated_by     Int
+}
+
+model visitors_book {
+  id           Int      @id @default(autoincrement())
+  source       String?  @db.VarChar(100)
+  purpose      String   @db.VarChar(100)
+  name         String   @db.VarChar(100)
+  email        String?  @db.VarChar(100)
+  contact      String   @db.VarChar(12)
+  id_proof     String   @db.VarChar(50)
+  no_of_pepple Int
+  date         DateTime @db.Date
+  in_time      String   @db.VarChar(20)
+  out_time     String   @db.VarChar(20)
+  note         String
+  image        String   @db.VarChar(100)
+}
+
+model visitors_purpose {
+  id               Int    @id @default(autoincrement())
+  visitors_purpose String @db.VarChar(100)
+  description      String
+}
+
+model todo {
   id          Int      @id @default(autoincrement())
-  source      String?  @db.VarChar(100)
-  purpose     String   @db.VarChar(100)
-  name        String   @db.VarChar(100)
-  email       String?  @db.VarChar(100)
-  contact     String   @db.VarChar(12)
-  idProof     String   @map("id_proof") @db.VarChar(50)
-  noOfPepple  Int      @map("no_of_pepple")
-  date        DateTime @db.Date
-  inTime      String   @map("in_time") @db.VarChar(20)
-  outTime     String   @map("out_time") @db.VarChar(20)
-  note        String   @db.Text
-  image       String   @db.VarChar(100)
-
-  @@map("visitors_book")
-}
-
-model VisitorsPurpose {
-  id              Int    @id @default(autoincrement())
-  visitorsPurpose String @map("visitors_purpose") @db.VarChar(100)
-  description     String @db.Text
-
-  @@map("visitors_purpose")
-}
-
-model VisitDetails {
-  id              Int      @id @default(autoincrement())
-  patientId       Int      @map("patient_id")
-  opdId           Int      @map("opd_id")
-  opdNo           String   @map("opd_no") @db.VarChar(100)
-  consDoctor      Int      @map("cons_doctor")
-  caseType        String   @map("case_type") @db.VarChar(200)
-  appointmentDate DateTime @map("appointment_date")
-  symptoms        String   @db.VarChar(200)
-  bp              String   @db.VarChar(100)
-  height          String   @db.VarChar(100)
-  weight          String   @db.VarChar(100)
-  knownAllergies  String   @map("known_allergies") @db.VarChar(100)
-  casualty        String   @db.VarChar(200)
-  refference      String   @db.VarChar(200)
-  date            DateTime @db.Date
-  note            String   @db.VarChar(100)
-  amount          Decimal  @db.Decimal(15, 2)
-  tax             Decimal  @db.Decimal(15, 2)
-  noteRemark      String   @map("note_remark") @db.Text
-  paymentMode     String   @map("payment_mode") @db.VarChar(100)
-  generatedBy     Int      @map("generated_by")
-
-  @@map("visit_details")
+  title       String   @db.VarChar(255)
+  description String?
+  priority    String   @default("Medium") @db.VarChar(50)
+  status      String   @default("Pending") @db.VarChar(50)
+  assignedTo  String?  @db.VarChar(100)
+  department  String?  @db.VarChar(100)
+  dueDate     DateTime @db.Date
+  completed   Boolean  @default(false)
+  createdBy   String?  @db.VarChar(100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

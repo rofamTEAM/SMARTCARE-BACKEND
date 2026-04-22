@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 import { ApiResponse } from '../types/api.types';
+import { mapPatientCamelToSnake } from '../utils/fieldMapper';
+import webSocketService from '../services/websocket.service';
 
 export const createPatient = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -28,43 +30,73 @@ export const createPatient = async (req: Request, res: Response): Promise<void> 
       image
     } = req.body;
 
-    const patient = await prisma.patients.create({
-      data: {
-        patientUniqueId: patientUniqueId || Math.floor(Math.random() * 1000000),
-        patientName,
-        age: age.toString(),
-        month: month || 'January',
-        gender,
-        email,
-        mobileno,
-        dob: dob ? new Date(dob) : null,
-        bloodGroup,
-        address,
-        guardianName,
-        guardianPhone,
-        guardianAddress,
-        guardianEmail,
-        maritalStatus,
-        patientType: patientType || 'General',
-        organisation: organisation || 'Self',
-        knownAllergies: knownAllergies || 'None',
-        creditLimit,
-        note: note || '',
-        image: image || '',
-        discharged: 'No',
-        oldPatient: 'No',
-        isIpd: 'No',
-        appKey: `PAT${Date.now()}`,
-        disableAt: new Date()
-      }
+    // Map camelCase to snake_case using the field mapper
+    const mappedData = mapPatientCamelToSnake({
+      patientUniqueId,
+      patientName,
+      age,
+      month,
+      gender,
+      email,
+      mobileno,
+      dob,
+      bloodGroup,
+      address,
+      guardianName,
+      guardianPhone,
+      guardianAddress,
+      guardianEmail,
+      maritalStatus,
+      patientType,
+      organisation,
+      knownAllergies,
+      creditLimit,
+      note,
+      image
     });
+
+    // Set default values for fields not provided
+    const patientData = {
+      ...mappedData,
+      patient_unique_id: mappedData.patient_unique_id || Math.floor(Math.random() * 1000000),
+      age: mappedData.age ? mappedData.age.toString() : '0',
+      month: mappedData.month || 'January',
+      address: mappedData.address || 'Not provided',
+      blood_group: mappedData.blood_group || 'Unknown',
+      guardian_name: mappedData.guardian_name || '',
+      guardian_phone: mappedData.guardian_phone || '',
+      guardian_address: mappedData.guardian_address || '',
+      guardian_email: mappedData.guardian_email || '',
+      marital_status: mappedData.marital_status || 'Single',
+      patient_type: mappedData.patient_type || 'General',
+      organisation: mappedData.organisation || 'Self',
+      known_allergies: mappedData.known_allergies || 'None',
+      credit_limit: mappedData.credit_limit || '0',
+      note: mappedData.note || '',
+      image: mappedData.image || '',
+      discharged: 'No',
+      old_patient: 'No',
+      is_ipd: 'No',
+      app_key: `PAT${Date.now()}`,
+      disable_at: new Date(),
+      dob: mappedData.dob ? new Date(mappedData.dob) : null
+    };
+
+    const patient = await prisma.patients.create({
+      data: patientData
+    });
+
+    // Emit WebSocket event to notify admins and receptionists
+    webSocketService.notifyAdminsPatientCreated(patient);
+    webSocketService.notifyReceptionistsPatientCreated(patient);
 
     res.status(201).json({
       success: true,
       message: 'Patient created successfully',
-      data: { patient }
+      data: patient
     } as ApiResponse);
   } catch (error) {
+    console.error('Create patient error:', error);
     res.status(500).json({
       success: false,
       message: 'Internal server error',
@@ -82,14 +114,16 @@ export const getAllPatients = async (req: Request, res: Response): Promise<void>
     
     if (search) {
       where.OR = [
-        { patientName: { contains: search as string, mode: 'insensitive' } },
+        { patient_name: { contains: search as string, mode: 'insensitive' } },
         { email: { contains: search as string, mode: 'insensitive' } },
-        { mobileno: { contains: search as string } }
+        { mobileno: { contains: search as string, mode: 'insensitive' } },
+        { address: { contains: search as string, mode: 'insensitive' } },
+        { guardian_name: { contains: search as string, mode: 'insensitive' } }
       ];
     }
 
     if (status) {
-      where.isActive = status;
+      where.is_active = status;
     }
 
     const [patients, total] = await Promise.all([
@@ -97,7 +131,7 @@ export const getAllPatients = async (req: Request, res: Response): Promise<void>
         where,
         skip,
         take: Number(limit),
-        orderBy: { createdAt: 'desc' }
+        orderBy: { created_at: 'desc' }
       }),
       prisma.patients.count({ where })
     ]);
@@ -105,17 +139,14 @@ export const getAllPatients = async (req: Request, res: Response): Promise<void>
     res.json({
       success: true,
       message: 'Patients retrieved successfully',
-      data: {
-        patients,
-        pagination: {
-          page: Number(page),
-          limit: Number(limit),
-          total,
-          pages: Math.ceil(total / Number(limit))
-        }
-      }
+      data: patients,
+      total,
+      page: Number(page),
+      limit: Number(limit),
+      totalPages: Math.ceil(total / Number(limit))
     } as ApiResponse);
   } catch (error) {
+    console.error('Get all patients error:', error);
     res.status(500).json({
       success: false,
       message: 'Internal server error',
@@ -143,9 +174,10 @@ export const getPatientById = async (req: Request, res: Response): Promise<void>
     res.json({
       success: true,
       message: 'Patient retrieved successfully',
-      data: { patient }
+      data: patient
     } as ApiResponse);
   } catch (error) {
+    console.error('Get patient by ID error:', error);
     res.status(500).json({
       success: false,
       message: 'Internal server error',
@@ -159,21 +191,28 @@ export const updatePatient = async (req: Request, res: Response): Promise<void> 
     const { id } = req.params;
     const updateData = req.body;
 
+    // Use the field mapper to convert camelCase to snake_case
+    const mappedData = mapPatientCamelToSnake(updateData);
+
+    // Handle type conversions
+    if (mappedData.age) mappedData.age = mappedData.age.toString();
+    if (mappedData.dob) mappedData.dob = new Date(mappedData.dob);
+
     const patient = await prisma.patients.update({
       where: { id: parseInt(id) },
-      data: {
-        ...updateData,
-        age: updateData.age?.toString(),
-        dob: updateData.dob ? new Date(updateData.dob) : undefined
-      }
+      data: mappedData
     });
+
+    // Emit WebSocket event to notify about patient update
+    webSocketService.broadcastPatientUpdate(patient);
 
     res.json({
       success: true,
       message: 'Patient updated successfully',
-      data: { patient }
+      data: patient
     } as ApiResponse);
   } catch (error) {
+    console.error('Update patient error:', error);
     res.status(500).json({
       success: false,
       message: 'Internal server error',
@@ -185,17 +224,42 @@ export const updatePatient = async (req: Request, res: Response): Promise<void> 
 export const deletePatient = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
+    const patientId = parseInt(id);
 
-    await prisma.patients.update({
-      where: { id: parseInt(id) },
-      data: { isActive: 'no' }
+    if (isNaN(patientId)) {
+      res.status(400).json({
+        success: false,
+        message: 'Invalid patient ID format'
+      } as ApiResponse);
+      return;
+    }
+
+    const patient = await prisma.patients.findUnique({
+      where: { id: patientId }
     });
+
+    if (!patient) {
+      res.status(404).json({
+        success: false,
+        message: 'Patient not found'
+      } as ApiResponse);
+      return;
+    }
+
+    await prisma.patients.delete({
+      where: { id: patientId }
+    });
+
+    // Emit WebSocket event to notify about patient deletion
+    const patientName = patient.patient_name || 'Unknown';
+    webSocketService.broadcastPatientDeleted(patientId, patientName);
 
     res.json({
       success: true,
-      message: 'Patient deactivated successfully'
+      message: 'Patient deleted successfully'
     } as ApiResponse);
   } catch (error) {
+    console.error('Delete patient error:', error);
     res.status(500).json({
       success: false,
       message: 'Internal server error',

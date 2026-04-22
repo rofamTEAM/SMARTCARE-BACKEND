@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import prisma from '../utils/prisma';
 import { ApiResponse } from '../types/api.types';
 
 interface JwtPayload {
@@ -8,6 +7,8 @@ interface JwtPayload {
   role: string;
   iat: number;
   exp: number;
+  iss: string;
+  aud: string;
 }
 
 declare global {
@@ -21,31 +22,32 @@ declare global {
   }
 }
 
-export const authenticate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
+  const authHeader = req.header('Authorization');
+
+  if (!authHeader?.startsWith('Bearer ')) {
+    res.status(401).json({ success: false, message: 'Access token required' } as ApiResponse);
+    return;
+  }
+
+  const token = authHeader.substring(7);
+
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
+    // JWT is stateless — verify signature only, no DB lookup needed
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!, {
+      algorithms: ['HS512'],
+      issuer: 'smartcare-auth',
+      audience: 'smartcare-api',
+    }) as JwtPayload;
 
-    if (!token) {
-      res.status(401).json({
-        success: false,
-        message: 'Access token required'
-      } as ApiResponse);
-      return;
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload;
-    
-    req.user = {
-      id: decoded.userId,
-      role: decoded.role
-    };
-
+    req.user = { id: decoded.userId, role: decoded.role };
     next();
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      message: 'Invalid token'
-    } as ApiResponse);
+    if (error instanceof jwt.TokenExpiredError) {
+      res.status(401).json({ success: false, message: 'Token expired' } as ApiResponse);
+      return;
+    }
+    res.status(401).json({ success: false, message: 'Invalid token' } as ApiResponse);
   }
 };
 

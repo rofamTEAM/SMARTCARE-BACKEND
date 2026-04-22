@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as opdController from '@/controllers/opd.controller';
+import * as opdExtController from '@/controllers/opd-extended.controller';
 import { authenticate, requireRole } from '@/middleware/auth.middleware';
 import { validateRequest } from '@/middleware/validation.middleware';
 import { createOpdSchema, updateOpdSchema, prescriptionSchema } from '@/schemas/opd.schema';
@@ -8,34 +9,39 @@ const router = Router();
 
 router.use(authenticate);
 
-// GET /api/v1/opd - Get all OPD records
+router.get('/stats', opdController.getOpdStats);
 router.get('/', opdController.getAllOpdRecords);
-
-// GET /api/v1/opd/:id - Get OPD record by ID
 router.get('/:id', opdController.getOpdById);
-
-// POST /api/v1/opd - Create OPD record
 router.post('/', requireRole(['DOCTOR', 'NURSE', 'ADMIN']), validateRequest(createOpdSchema), opdController.createOpd);
-
-// PUT /api/v1/opd/:id - Update OPD record
 router.put('/:id', requireRole(['DOCTOR', 'NURSE', 'ADMIN']), validateRequest(updateOpdSchema), opdController.updateOpd);
-
-// DELETE /api/v1/opd/:id - Delete OPD record
 router.delete('/:id', requireRole(['ADMIN']), opdController.deleteOpd);
-
-// GET /api/v1/opd/:id/prescriptions - Get OPD prescriptions
 router.get('/:id/prescriptions', opdController.getOpdPrescriptions);
-
-// POST /api/v1/opd/:id/prescriptions - Add prescription
 router.post('/:id/prescriptions', requireRole(['DOCTOR']), validateRequest(prescriptionSchema), opdController.addPrescription);
-
-// GET /api/v1/opd/patient/:patientId - Get OPD records by patient
 router.get('/patient/:patientId', opdController.getOpdByPatient);
-
-// GET /api/v1/opd/:id/billing - Get OPD billing
 router.get('/:id/billing', opdController.getOpdBilling);
-
-// POST /api/v1/opd/:id/billing - Create OPD billing
 router.post('/:id/billing', requireRole(['ADMIN', 'ACCOUNTANT']), opdController.createOpdBilling);
+
+router.get('/:id/visits', opdExtController.getOpdVisits);
+router.post('/:id/visits', requireRole(['DOCTOR', 'NURSE']), opdExtController.addOpdVisit);
+router.get('/:id/visits/:visitId', opdExtController.getOpdVisitById);
+router.put('/:id/visits/:visitId', requireRole(['DOCTOR', 'NURSE']), opdExtController.updateOpdVisit);
+router.post('/:id/revisit', requireRole(['DOCTOR', 'NURSE']), opdExtController.createRevisit);
+router.post('/:id/recheckup', requireRole(['DOCTOR', 'NURSE']), opdExtController.createRecheckup);
+router.get('/:id/diagnosis', opdExtController.getOpdDiagnosis);
+router.post('/:id/diagnosis', requireRole(['DOCTOR']), opdExtController.addOpdDiagnosis);
+router.put('/:id/diagnosis/:diagnosisId', requireRole(['DOCTOR']), opdExtController.updateOpdDiagnosis);
+router.delete('/:id/diagnosis/:diagnosisId', requireRole(['ADMIN']), opdExtController.deleteOpdDiagnosis);
+router.get('/:id/timeline', opdExtController.getOpdTimeline);
+router.post('/:id/timeline', requireRole(['DOCTOR', 'NURSE']), opdExtController.addOpdTimeline);
+router.put('/:id/timeline/:timelineId', requireRole(['DOCTOR', 'NURSE']), opdExtController.updateOpdTimeline);
+router.delete('/:id/timeline/:timelineId', requireRole(['ADMIN']), opdExtController.deleteOpdTimeline);
+router.get('/:id/charges', opdExtController.getOpdCharges);
+router.post('/:id/charges', requireRole(['ADMIN', 'ACCOUNTANT']), opdExtController.addOpdCharge);
+router.put('/:id/charges/:chargeId', requireRole(['ADMIN', 'ACCOUNTANT']), opdExtController.updateOpdCharge);
+router.delete('/:id/charges/:chargeId', requireRole(['ADMIN']), opdExtController.deleteOpdCharge);
+router.get('/:id/payments', opdExtController.getOpdPayments);
+router.post('/:id/payments', requireRole(['ADMIN', 'ACCOUNTANT']), opdExtController.addOpdPayment);
+router.get('/:id/bill', opdExtController.getOpdBill);
+router.post('/:id/bill/generate', requireRole(['ADMIN', 'ACCOUNTANT']), opdExtController.generateOpdBill);
 
 export default router;

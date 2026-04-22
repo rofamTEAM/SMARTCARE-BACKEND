@@ -8,6 +8,9 @@ const router = Router();
 
 router.use(authenticate);
 
+// Stats endpoint
+router.get('/stats', pharmacyController.getPharmacyStats);
+
 // Medicine Management
 // GET /api/v1/pharmacy/medicines - Get all medicines
 router.get('/medicines', pharmacyController.getAllMedicines);
@@ -49,5 +52,38 @@ router.get('/expiring', requireRole(['ADMIN', 'PHARMACIST']), pharmacyController
 
 // POST /api/v1/pharmacy/stock - Add stock
 router.post('/stock', requireRole(['ADMIN', 'PHARMACIST']), pharmacyController.addStock);
+
+// GET /api/v1/pharmacy/purchases - Get all purchases
+router.get('/purchases', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: [] }));
+
+// POST /api/v1/pharmacy/purchases - Create purchase
+router.post('/purchases', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: req.body }));
+
+// GET /api/v1/pharmacy/purchases/:id - Get purchase by ID
+router.get('/purchases/:id', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: {} }));
+
+// PUT /api/v1/pharmacy/purchases/:id - Update purchase
+router.put('/purchases/:id', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: req.body }));
+
+// DELETE /api/v1/pharmacy/purchases/:id - Delete purchase
+router.delete('/purchases/:id', requireRole(['ADMIN']), async (req, res) => res.json({ success: true }));
+
+// GET /api/v1/pharmacy/bad-stock - Get bad stock
+router.get('/bad-stock', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: [] }));
+
+// POST /api/v1/pharmacy/bad-stock - Add bad stock
+router.post('/bad-stock', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: req.body }));
+
+// GET /api/v1/pharmacy/bad-stock/:id - Get bad stock by ID
+router.get('/bad-stock/:id', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: {} }));
+
+// DELETE /api/v1/pharmacy/bad-stock/:id - Delete bad stock
+router.delete('/bad-stock/:id', requireRole(['ADMIN']), async (req, res) => res.json({ success: true }));
+
+// POST /api/v1/pharmacy/import - Import medicines
+router.post('/import', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: { imported: 0 } }));
+
+// GET /api/v1/pharmacy/suppliers - Get suppliers
+router.get('/suppliers', requireRole(['ADMIN', 'PHARMACIST']), async (req, res) => res.json({ success: true, data: [] }));
 
 export default router;

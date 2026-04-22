@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 import { ApiResponse } from '../types/api.types';
 import { sendEmail } from '../utils/email.utils';
+import websocketService from '../services/websocket.service';
+import { mapCamelToSnakeKeys } from '../utils/fieldMapper';
 
 export const createAppointment = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -14,6 +16,7 @@ export const createAppointment = async (req: Request, res: Response): Promise<vo
       email,
       mobileno,
       doctor,
+      doctorId,
       amount,
       message,
       source,
@@ -21,25 +24,28 @@ export const createAppointment = async (req: Request, res: Response): Promise<vo
       address
     } = req.body;
 
+    const mappedData = mapCamelToSnakeKeys({
+      patientId: patientId || 1,
+      appointmentNo: appointmentNo || `APT${Date.now()}`,
+      date: date ? new Date(date) : new Date(),
+      patientName: patientName || '',
+      gender: gender || '',
+      email: email || '',
+      mobileno: mobileno || '',
+      doctor: doctor || '',
+      doctorId: doctorId || null,
+      amount: amount || '0',
+      message: message || '',
+      appointmentStatus: 'Scheduled',
+      source: source || 'Online',
+      isOpd: 'Yes',
+      isIpd: 'No',
+      age: age || null,
+      address: address || ''
+    });
+
     const appointment = await prisma.appointment.create({
-      data: {
-        patientId,
-        appointmentNo: appointmentNo || `APT${Date.now()}`,
-        date: date ? new Date(date) : new Date(),
-        patientName,
-        gender,
-        email,
-        mobileno,
-        doctor,
-        amount: amount || '0',
-        message: message || '',
-        appointmentStatus: 'Scheduled',
-        source: source || 'Online',
-        isOpd: 'Yes',
-        isIpd: 'No',
-        age: age || null,
-        address: address || ''
-      }
+      data: mappedData
     });
 
     // Send confirmation email
@@ -213,6 +219,27 @@ export const updateAppointment = async (req: Request, res: Response): Promise<vo
       }
     }
 
+    // Emit real-time notifications
+    const appointmentWithDetails = {
+      ...appointment,
+      updatedAt: new Date(),
+      updatedBy: req.body.updatedBy || 'system'
+    };
+
+    // Notify the assigned doctor
+    if (appointment.doctor) {
+      websocketService.notifyDoctorAppointmentUpdate(parseInt(appointment.doctor), appointmentWithDetails);
+    }
+
+    // Notify all receptionists
+    websocketService.notifyReceptionistsAppointmentUpdate(appointmentWithDetails);
+
+    // Notify admins
+    websocketService.notifyAdminsAppointmentUpdate(appointmentWithDetails);
+
+    // Notify all subscribers of this specific appointment
+    websocketService.notifyAppointmentUpdate(appointment.id, appointmentWithDetails);
+
     res.json({
       success: true,
       message: 'Appointment updated successfully',
@@ -265,10 +292,234 @@ export const cancelAppointment = async (req: Request, res: Response): Promise<vo
       }
     }
 
+    // Emit real-time notifications
+    const appointmentWithDetails = {
+      ...appointment,
+      updatedAt: new Date(),
+      updatedBy: req.body.updatedBy || 'system'
+    };
+
+    // Notify the assigned doctor
+    if (appointment.doctor) {
+      websocketService.notifyDoctorAppointmentUpdate(parseInt(appointment.doctor), appointmentWithDetails);
+    }
+
+    // Notify all receptionists
+    websocketService.notifyReceptionistsAppointmentUpdate(appointmentWithDetails);
+
+    // Notify admins
+    websocketService.notifyAdminsAppointmentUpdate(appointmentWithDetails);
+
+    // Notify all subscribers of this specific appointment
+    websocketService.notifyAppointmentUpdate(appointment.id, appointmentWithDetails);
+
     res.json({
       success: true,
       message: 'Appointment cancelled successfully',
       data: { appointment }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const approveAppointment = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const appointment = await prisma.appointment.update({
+      where: { id: parseInt(id) },
+      data: { appointmentStatus: 'Approved' }
+    });
+
+    // Emit real-time notifications
+    const appointmentWithDetails = {
+      ...appointment,
+      updatedAt: new Date(),
+      updatedBy: req.body.updatedBy || 'system'
+    };
+
+    if (appointment.doctor) {
+      websocketService.notifyDoctorAppointmentUpdate(parseInt(appointment.doctor), appointmentWithDetails);
+    }
+    websocketService.notifyReceptionistsAppointmentUpdate(appointmentWithDetails);
+    websocketService.notifyAdminsAppointmentUpdate(appointmentWithDetails);
+    websocketService.notifyAppointmentUpdate(appointment.id, appointmentWithDetails);
+
+    res.json({
+      success: true,
+      message: 'Appointment approved successfully',
+      data: { appointment }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const disapproveAppointment = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const appointment = await prisma.appointment.update({
+      where: { id: parseInt(id) },
+      data: { appointmentStatus: 'Disapproved' }
+    });
+
+    // Emit real-time notifications
+    const appointmentWithDetails = {
+      ...appointment,
+      updatedAt: new Date(),
+      updatedBy: req.body.updatedBy || 'system'
+    };
+
+    if (appointment.doctor) {
+      websocketService.notifyDoctorAppointmentUpdate(parseInt(appointment.doctor), appointmentWithDetails);
+    }
+    websocketService.notifyReceptionistsAppointmentUpdate(appointmentWithDetails);
+    websocketService.notifyAdminsAppointmentUpdate(appointmentWithDetails);
+    websocketService.notifyAppointmentUpdate(appointment.id, appointmentWithDetails);
+
+    res.json({
+      success: true,
+      message: 'Appointment disapproved successfully',
+      data: { appointment }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const moveToOpd = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const appointment = await prisma.appointment.update({
+      where: { id: parseInt(id) },
+      data: { isOpd: 'Yes', isIpd: 'No' }
+    });
+
+    res.json({
+      success: true,
+      message: 'Appointment moved to OPD successfully',
+      data: { appointment }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const moveToIpd = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const appointment = await prisma.appointment.update({
+      where: { id: parseInt(id) },
+      data: { isIpd: 'Yes', isOpd: 'No' }
+    });
+
+    res.json({
+      success: true,
+      message: 'Appointment moved to IPD successfully',
+      data: { appointment }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const deleteAppointment = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    await prisma.appointment.delete({
+      where: { id: parseInt(id) }
+    });
+
+    res.json({
+      success: true,
+      message: 'Appointment deleted successfully'
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};
+
+export const getDoctorAppointments = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { doctorId } = req.params;
+    const { page = 1, limit = 10, status, date, search } = req.query;
+    const skip = (Number(page) - 1) * Number(limit);
+
+    const where: any = {
+      doctorId: parseInt(doctorId)
+    };
+
+    if (status) {
+      where.appointmentStatus = status;
+    }
+
+    if (date) {
+      const searchDate = new Date(date as string);
+      where.date = {
+        gte: new Date(searchDate.setHours(0, 0, 0, 0)),
+        lte: new Date(searchDate.setHours(23, 59, 59, 999))
+      };
+    }
+
+    if (search) {
+      where.OR = [
+        { patientName: { contains: search as string, mode: 'insensitive' } },
+        { appointmentNo: { contains: search as string } },
+        { email: { contains: search as string, mode: 'insensitive' } }
+      ];
+    }
+
+    const [appointments, total] = await Promise.all([
+      prisma.appointment.findMany({
+        where,
+        skip,
+        take: Number(limit),
+        orderBy: { date: 'desc' }
+      }),
+      prisma.appointment.count({ where })
+    ]);
+
+    res.json({
+      success: true,
+      message: 'Doctor appointments retrieved successfully',
+      data: {
+        appointments,
+        pagination: {
+          page: Number(page),
+          limit: Number(limit),
+          total,
+          pages: Math.ceil(total / Number(limit))
+        }
+      }
     } as ApiResponse);
   } catch (error) {
     res.status(500).json({

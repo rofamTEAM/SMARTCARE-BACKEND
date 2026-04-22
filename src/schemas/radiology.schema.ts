@@ -4,10 +4,10 @@ export const createRadiologyTestSchema = z.object({
   testName: z.string().min(1, 'Test name is required'),
   shortName: z.string().optional(),
   testType: z.string().optional(),
-  radiologyCategoryId: z.string().cuid('Invalid category ID'),
+  radiologyCategoryId: z.string().min(1, 'Category ID is required'),
   subCategory: z.string().min(1, 'Sub category is required'),
   reportDays: z.string().min(1, 'Report days is required'),
-  chargeId: z.string().cuid('Invalid charge ID')
+  chargeId: z.number().int().positive('Invalid charge ID')
 });
 
 export const radiologyReportSchema = z.object({

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // OPD Schemas
 export const createOpdSchema = z.object({
-  patientId: z.string().cuid('Invalid patient ID'),
+  patientId: z.number().int().positive('Invalid patient ID'),
   appointmentDate: z.string().datetime('Invalid appointment date'),
   caseType: z.string().optional(),
   casualty: z.string().optional(),
@@ -12,13 +12,14 @@ export const createOpdSchema = z.object({
   weight: z.string().optional(),
   knownAllergies: z.string().optional(),
   noteRemark: z.string().optional(),
-  reference: z.string().optional(),
-  consDoctor: z.string().min(1, 'Consultant doctor is required'),
+  refference: z.string().optional(),
+  consDoctor: z.number().int().positive('Consultant doctor is required'),
   amount: z.number().optional(),
   tax: z.number().optional(),
   paymentMode: z.string().optional(),
   headerNote: z.string().optional(),
-  footerNote: z.string().optional()
+  footerNote: z.string().optional(),
+  generatedBy: z.number().int().positive().optional()
 });
 
 export const updateOpdSchema = createOpdSchema.partial();
@@ -94,12 +95,12 @@ export const createTestSchema = z.object({
   testName: z.string().min(1, 'Test name is required'),
   shortName: z.string().optional(),
   testType: z.string().optional(),
-  pathologyCategoryId: z.string().cuid('Invalid category ID'),
+  pathologyCategoryId: z.string().min(1, 'Category ID is required'),
   unit: z.string().min(1, 'Unit is required'),
   subCategory: z.string().min(1, 'Sub category is required'),
   reportDays: z.string().min(1, 'Report days is required'),
   method: z.string().min(1, 'Method is required'),
-  chargeId: z.string().cuid('Invalid charge ID')
+  chargeId: z.number().int().positive('Invalid charge ID')
 });
 
 export const updateTestSchema = createTestSchema.partial();

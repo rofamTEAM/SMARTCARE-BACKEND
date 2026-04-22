@@ -7,10 +7,16 @@ interface EmailOptions {
   from?: string;
 }
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export const sendEmail = async (options: EmailOptions): Promise<void> => {
   try {
+    // If no API key, skip email sending (development mode)
+    if (!resend) {
+      console.warn('Email service not configured. Skipping email send for:', options.to);
+      return;
+    }
+
     await resend.emails.send({
       from: options.from || 'Hospital Management <noreply@yourdomain.com>',
       to: options.to,
@@ -19,6 +25,7 @@ export const sendEmail = async (options: EmailOptions): Promise<void> => {
     });
   } catch (error) {
     console.error('Email sending failed:', error);
-    throw new Error('Failed to send email');
+    // Don't throw - allow registration to continue even if email fails
+    console.warn('Continuing registration despite email failure');
   }
 };

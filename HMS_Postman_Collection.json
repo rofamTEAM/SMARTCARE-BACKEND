@@ -1,0 +1,566 @@
+{
+  "info": {
+    "_postman_id": "hms-api-collection-v2",
+    "name": "HMS API - Implemented Endpoints",
+    "description": "Hospital Management System - Only fully implemented endpoints with real DB logic",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { const r = pm.response.json(); pm.collectionVariables.set('token', r.data.tokens.accessToken); pm.collectionVariables.set('refreshToken', r.data.tokens.refreshToken); }"], "type": "text/javascript" } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hospital.com\",\n  \"password\": \"admin123\",\n  \"name\": \"Admin User\",\n  \"roleEnum\": \"ADMIN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) { const r = pm.response.json(); pm.collectionVariables.set('token', r.data.tokens.accessToken); pm.collectionVariables.set('refreshToken', r.data.tokens.refreshToken); }"], "type": "text/javascript" } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hospital.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) { const r = pm.response.json(); pm.collectionVariables.set('token', r.data.tokens.accessToken); pm.collectionVariables.set('refreshToken', r.data.tokens.refreshToken); }"], "type": "text/javascript" } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"admin123\",\n  \"newPassword\": \"newpass123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/change-password", "host": ["{{baseUrl}}"], "path": ["auth", "change-password"] }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@hospital.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<reset_token_from_email>\",\n  \"newPassword\": \"newpass123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Patients",
+      "item": [
+        {
+          "name": "Get All Patients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/patients?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["patients"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "status", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/patients/1", "host": ["{{baseUrl}}"], "path": ["patients", "1"] }
+          }
+        },
+        {
+          "name": "Create Patient",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { const r = pm.response.json(); pm.collectionVariables.set('patientId', r.data.patient.id); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"John Doe\",\n  \"age\": 35,\n  \"gender\": \"Male\",\n  \"email\": \"john.doe@example.com\",\n  \"mobileno\": \"1234567890\",\n  \"dob\": \"1990-01-15\",\n  \"bloodGroup\": \"O+\",\n  \"address\": \"123 Main Street, City\",\n  \"guardianName\": \"Jane Doe\",\n  \"guardianPhone\": \"0987654321\",\n  \"maritalStatus\": \"Single\",\n  \"patientType\": \"General\",\n  \"organisation\": \"Self\",\n  \"knownAllergies\": \"None\",\n  \"note\": \"Regular checkup patient\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/patients", "host": ["{{baseUrl}}"], "path": ["patients"] }
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientName\": \"John Doe Updated\",\n  \"mobileno\": \"9999999999\",\n  \"address\": \"456 New Street, City\",\n  \"note\": \"Updated note\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/patients/1", "host": ["{{baseUrl}}"], "path": ["patients", "1"] }
+          }
+        },
+        {
+          "name": "Delete (Deactivate) Patient",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/patients/1", "host": ["{{baseUrl}}"], "path": ["patients", "1"] }
+          }
+        },
+        {
+          "name": "Search Patients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/patients?search=john&page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["patients"],
+              "query": [
+                { "key": "search", "value": "john" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Appointments",
+      "item": [
+        {
+          "name": "Get All Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/appointments?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["appointments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "Scheduled", "disabled": true },
+                { "key": "doctor", "value": "Smith", "disabled": true },
+                { "key": "date", "value": "2026-03-17", "disabled": true },
+                { "key": "search", "value": "john", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointment by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/appointments/1", "host": ["{{baseUrl}}"], "path": ["appointments", "1"] }
+          }
+        },
+        {
+          "name": "Create Appointment",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { const r = pm.response.json(); pm.collectionVariables.set('appointmentId', r.data.appointment.id); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"patientName\": \"John Doe\",\n  \"gender\": \"Male\",\n  \"email\": \"john.doe@example.com\",\n  \"mobileno\": \"1234567890\",\n  \"doctor\": \"Dr. Smith\",\n  \"amount\": \"500\",\n  \"date\": \"2026-03-25T10:00:00.000Z\",\n  \"message\": \"Regular checkup\",\n  \"source\": \"Online\",\n  \"age\": 35,\n  \"address\": \"123 Main Street\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/appointments", "host": ["{{baseUrl}}"], "path": ["appointments"] }
+          }
+        },
+        {
+          "name": "Update Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor\": \"Dr. Johnson\",\n  \"date\": \"2026-03-26T11:00:00.000Z\",\n  \"amount\": \"600\",\n  \"message\": \"Follow-up visit\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/appointments/1", "host": ["{{baseUrl}}"], "path": ["appointments", "1"] }
+          }
+        },
+        {
+          "name": "Approve Appointment",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/appointments/1/approve", "host": ["{{baseUrl}}"], "path": ["appointments", "1", "approve"] }
+          }
+        },
+        {
+          "name": "Disapprove Appointment",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/appointments/1/disapprove", "host": ["{{baseUrl}}"], "path": ["appointments", "1", "disapprove"] }
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Patient requested cancellation\"\n}" },
+            "url": { "raw": "{{baseUrl}}/appointments/1/cancel", "host": ["{{baseUrl}}"], "path": ["appointments", "1", "cancel"] }
+          }
+        },
+        {
+          "name": "Move to OPD",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/appointments/1/move-to-opd", "host": ["{{baseUrl}}"], "path": ["appointments", "1", "move-to-opd"] }
+          }
+        },
+        {
+          "name": "Move to IPD",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/appointments/1/move-to-ipd", "host": ["{{baseUrl}}"], "path": ["appointments", "1", "move-to-ipd"] }
+          }
+        },
+        {
+          "name": "Delete Appointment",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/appointments/1", "host": ["{{baseUrl}}"], "path": ["appointments", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛏️ IPD (In-Patient)",
+      "item": [
+        {
+          "name": "Get All IPD Records",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/ipd?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["ipd"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "discharged", "value": "false", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get IPD by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ipd/1", "host": ["{{baseUrl}}"], "path": ["ipd", "1"] }
+          }
+        },
+        {
+          "name": "Get IPD by Patient",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ipd/patient/1", "host": ["{{baseUrl}}"], "path": ["ipd", "patient", "1"] }
+          }
+        },
+        {
+          "name": "Create IPD Record",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { const r = pm.response.json(); pm.collectionVariables.set('ipdId', r.data.record.id); }"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"1\",\n  \"consDoctor\": \"Dr. Smith\",\n  \"dateTime\": \"2026-03-17T10:00:00.000Z\",\n  \"height\": \"175\",\n  \"weight\": \"70\",\n  \"bp\": \"120/80\",\n  \"room\": \"101\",\n  \"bed\": \"A\",\n  \"symptoms\": \"Fever, headache, body ache\",\n  \"caseType\": \"General\",\n  \"casualty\": \"No\",\n  \"knownAllergies\": \"None\",\n  \"amount\": \"5000\",\n  \"paymentMode\": \"Cash\",\n  \"note\": \"Patient admitted for observation\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ipd", "host": ["{{baseUrl}}"], "path": ["ipd"] }
+          }
+        },
+        {
+          "name": "Update IPD Record",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bp\": \"130/85\",\n  \"weight\": \"71\",\n  \"note\": \"Condition improving\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ipd/1", "host": ["{{baseUrl}}"], "path": ["ipd", "1"] }
+          }
+        },
+        {
+          "name": "Discharge Patient",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{baseUrl}}/ipd/1/discharge", "host": ["{{baseUrl}}"], "path": ["ipd", "1", "discharge"] }
+          }
+        },
+        {
+          "name": "Get IPD Billing",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ipd/1/billing", "host": ["{{baseUrl}}"], "path": ["ipd", "1", "billing"] }
+          }
+        },
+        {
+          "name": "Create IPD Billing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalAmount\": \"10000\",\n  \"discount\": \"500\",\n  \"netAmount\": \"9500\",\n  \"paymentMode\": \"Cash\",\n  \"note\": \"Full payment received\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ipd/1/billing", "host": ["{{baseUrl}}"], "path": ["ipd", "1", "billing"] }
+          }
+        },
+        {
+          "name": "Get IPD Prescriptions",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ipd/1/prescriptions", "host": ["{{baseUrl}}"], "path": ["ipd", "1", "prescriptions"] }
+          }
+        },
+        {
+          "name": "Add IPD Prescription",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Paracetamol\",\n  \"dosage\": \"500mg\",\n  \"frequency\": \"3x daily\",\n  \"duration\": \"5 days\",\n  \"note\": \"Take after meals\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ipd/1/prescriptions", "host": ["{{baseUrl}}"], "path": ["ipd", "1", "prescriptions"] }
+          }
+        },
+        {
+          "name": "Delete IPD Record",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/ipd/1", "host": ["{{baseUrl}}"], "path": ["ipd", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💊 Pharmacy",
+      "item": [
+        {
+          "name": "Get All Medicines",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pharmacy/medicines?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["pharmacy", "medicines"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "paracetamol", "disabled": true },
+                { "key": "categoryId", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Medicine by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/pharmacy/medicines/1", "host": ["{{baseUrl}}"], "path": ["pharmacy", "medicines", "1"] }
+          }
+        },
+        {
+          "name": "Create Medicine",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Paracetamol 500mg\",\n  \"medicineCategoryId\": 1,\n  \"medicineCompany\": \"PharmaCo Ltd\",\n  \"medicineComposition\": \"Paracetamol 500mg\",\n  \"medicineGroup\": \"Analgesic\",\n  \"unit\": \"Tablet\",\n  \"minLevel\": \"10\",\n  \"reorderLevel\": \"20\",\n  \"vat\": \"5\",\n  \"unitPacking\": \"10\",\n  \"note\": \"Common pain reliever\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pharmacy/medicines", "host": ["{{baseUrl}}"], "path": ["pharmacy", "medicines"] }
+          }
+        },
+        {
+          "name": "Update Medicine",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minLevel\": \"15\",\n  \"reorderLevel\": \"25\",\n  \"note\": \"Updated stock levels\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pharmacy/medicines/1", "host": ["{{baseUrl}}"], "path": ["pharmacy", "medicines", "1"] }
+          }
+        },
+        {
+          "name": "Delete Medicine",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/pharmacy/medicines/1", "host": ["{{baseUrl}}"], "path": ["pharmacy", "medicines", "1"] }
+          }
+        },
+        {
+          "name": "Get Medicine Categories",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/pharmacy/categories", "host": ["{{baseUrl}}"], "path": ["pharmacy", "categories"] }
+          }
+        },
+        {
+          "name": "Create Medicine Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"medicineCategory\": \"Analgesics\"\n}" },
+            "url": { "raw": "{{baseUrl}}/pharmacy/categories", "host": ["{{baseUrl}}"], "path": ["pharmacy", "categories"] }
+          }
+        },
+        {
+          "name": "Get All Bills",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pharmacy/bills?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["pharmacy", "bills"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "patientId", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bill by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/pharmacy/bills/1", "host": ["{{baseUrl}}"], "path": ["pharmacy", "bills", "1"] }
+          }
+        },
+        {
+          "name": "Create Pharmacy Bill",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 1,\n  \"customerName\": \"John Doe\",\n  \"customerType\": \"OPD\",\n  \"doctorName\": \"Dr. Smith\",\n  \"opdIpdNo\": \"OPD001\",\n  \"total\": 500,\n  \"discount\": 50,\n  \"tax\": 25,\n  \"netAmount\": 475,\n  \"note\": \"Cash payment\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pharmacy/bills", "host": ["{{baseUrl}}"], "path": ["pharmacy", "bills"] }
+          }
+        },
+        {
+          "name": "Get Inventory",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/pharmacy/inventory", "host": ["{{baseUrl}}"], "path": ["pharmacy", "inventory"] }
+          }
+        },
+        {
+          "name": "Get Expiring Medicines",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/pharmacy/expiring", "host": ["{{baseUrl}}"], "path": ["pharmacy", "expiring"] }
+          }
+        },
+        {
+          "name": "Add Stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineId\": 1,\n  \"batchNo\": \"BATCH001\",\n  \"expiryDate\": \"2027-12-31\",\n  \"expiryDateFormat\": \"2027-12-31T00:00:00.000Z\",\n  \"quantity\": 100,\n  \"mrp\": \"10.00\",\n  \"purchasePrice\": \"8.00\",\n  \"salePrice\": \"10.00\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pharmacy/stock", "host": ["{{baseUrl}}"], "path": ["pharmacy", "stock"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["dashboard", "stats"] }
+          }
+        },
+        {
+          "name": "Get Recent Activities",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/dashboard/recent-activities", "host": ["{{baseUrl}}"], "path": ["dashboard", "recent-activities"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔧 Health Check",
+      "item": [
+        {
+          "name": "API Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "API Info",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] }
+          }
+        }
+      ]
+    }
+  ]
+}

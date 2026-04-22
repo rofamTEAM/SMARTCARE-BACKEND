@@ -24,7 +24,7 @@ export const createBed = async (req: Request, res: Response) => {
 export const getAvailableBeds = async (req: Request, res: Response) => {
   try {
     const beds = await prisma.bed.findMany({
-      where: { isActive: 'yes' }
+      where: { is_active: 'yes' }
     });
     res.json({ success: true, data: beds });
   } catch (error) {
@@ -34,7 +34,7 @@ export const getAvailableBeds = async (req: Request, res: Response) => {
 
 export const getBedGroups = async (req: Request, res: Response) => {
   try {
-    const groups = await prisma.bedGroup.findMany();
+    const groups = await (prisma as any).bed_group.findMany();
     res.json({ success: true, data: groups });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch bed groups' });
@@ -43,7 +43,7 @@ export const getBedGroups = async (req: Request, res: Response) => {
 
 export const getBedTypes = async (req: Request, res: Response) => {
   try {
-    const types = await prisma.bedType.findMany();
+    const types = await (prisma as any).bed_type.findMany();
     res.json({ success: true, data: types });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to fetch bed types' });
