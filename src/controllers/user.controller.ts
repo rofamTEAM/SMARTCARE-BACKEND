@@ -47,7 +47,8 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
     const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
     
     // Map roleEnum to role field (handle both camelCase and snake_case)
-    const role = roleEnum || role_enum || 'USER';
+    // Normalize role to uppercase
+    const role = (roleEnum || role_enum || 'USER').toUpperCase();
     
     console.log('[USER CONTROLLER] Creating user with:', { email, name, role });
     
@@ -55,6 +56,8 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
     const user = await prisma.users.create({
       data: {
         username: email, // Use email as username
+        email: email, // Explicitly set email field
+        name: name, // Explicitly set name field
         password: hashedPassword,
         role: role,
         childs: '', // Default empty string

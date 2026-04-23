@@ -529,3 +529,82 @@ export const getDoctorAppointments = async (req: Request, res: Response): Promis
     } as ApiResponse);
   }
 };
+
+export const getAvailableSlots = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { doctorId, date } = req.query;
+
+    if (!doctorId || !date) {
+      res.status(400).json({
+        success: false,
+        message: 'doctorId and date are required'
+      } as ApiResponse);
+      return;
+    }
+
+    const selectedDate = new Date(date as string);
+    const dayStart = new Date(selectedDate);
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = new Date(selectedDate);
+    dayEnd.setHours(23, 59, 59, 999);
+
+    // Get all appointments for this doctor on this date
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        doctorId: Number(doctorId),
+        date: {
+          gte: dayStart,
+          lte: dayEnd
+        },
+        appointmentStatus: {
+          not: 'Cancelled'
+        }
+      },
+      select: {
+        date: true
+      }
+    });
+
+    // Define available time slots (9 AM to 5 PM, 30-minute intervals)
+    const slots = [];
+    const slotDuration = 30; // minutes
+    const startHour = 9;
+    const endHour = 17;
+
+    for (let hour = startHour; hour < endHour; hour++) {
+      for (let minute = 0; minute < 60; minute += slotDuration) {
+        const slotTime = new Date(selectedDate);
+        slotTime.setHours(hour, minute, 0, 0);
+
+        // Check if slot is already booked
+        const isBooked = appointments.some(apt => {
+          const aptTime = new Date(apt.date);
+          return aptTime.getTime() === slotTime.getTime();
+        });
+
+        slots.push({
+          time: slotTime.toISOString(),
+          available: !isBooked
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      message: 'Available slots retrieved successfully',
+      data: {
+        doctorId: Number(doctorId),
+        date: selectedDate.toISOString().split('T')[0],
+        slots: slots.filter(s => s.available),
+        totalSlots: slots.length,
+        bookedSlots: slots.filter(s => !s.available).length
+      }
+    } as ApiResponse);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    } as ApiResponse);
+  }
+};

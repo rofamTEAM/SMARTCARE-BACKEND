@@ -8,6 +8,8 @@ export const temporaryAdminService = {
     return await prisma.users.create({
       data: {
         username,
+        email: username, // Set email field
+        name: username.split('@')[0], // Use email prefix as default name
         password: hashedPassword,
         role: 'admin',
         isActive: 'yes',

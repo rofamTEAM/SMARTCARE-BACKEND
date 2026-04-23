@@ -290,6 +290,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       data: {
         userId: 0,
         username: sanitizedEmail,
+        email: sanitizedEmail, // Set email field
+        name: sanitizedEmail.split('@')[0], // Use email prefix as default name
         password: hashedPassword,
         role: roleEnum || 'USER',
         childs: '',

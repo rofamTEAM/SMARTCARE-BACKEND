@@ -10,10 +10,7 @@ router.use(authenticate);
 router.get('/', appointmentController.getAllAppointments);
 
 // GET /api/v1/appointments/available-slots - Get available time slots
-router.get('/available-slots', async (req, res) => {
-  const { doctorId, date } = req.query;
-  res.json({ success: true, data: ['09:00', '10:00', '11:00', '14:00', '15:00'] });
-});
+router.get('/available-slots', appointmentController.getAvailableSlots);
 
 // GET /api/v1/appointments/doctor/:doctorId - Get appointments for a specific doctor
 router.get('/doctor/:doctorId', appointmentController.getDoctorAppointments);
